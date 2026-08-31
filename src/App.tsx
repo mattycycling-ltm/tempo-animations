@@ -137,21 +137,6 @@ function App() {
         </div>
 
         {/* Workout selector */}
-        <div>
-          <p className="section-label">Exercise</p>
-          <div className="workout-grid">
-            {WORKOUTS.map(w => (
-              <button
-                key={w.id}
-                className={`workout-btn${workoutType === w.id ? ' active' : ''}`}
-                onClick={() => setWorkoutType(w.id)}
-              >
-                {w.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
         {/* Pushup cadence */}
         {workoutType === 'pushups' && (
           <div>
@@ -199,6 +184,22 @@ function App() {
             </div>
           </div>
         )}
+
+        {/* Workout selector */}
+        <div>
+          <p className="section-label">Exercise</p>
+          <div className="workout-grid">
+            {WORKOUTS.map(w => (
+              <button
+                key={w.id}
+                className={`workout-btn${workoutType === w.id ? ' active' : ''}`}
+                onClick={() => setWorkoutType(w.id)}
+              >
+                {w.label}
+              </button>
+            ))}
+          </div>
+        </div>
       </aside>
 
       {/* ── Player area ── */}

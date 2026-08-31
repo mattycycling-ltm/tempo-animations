@@ -185,27 +185,51 @@ export const PreviewOverlay: React.FC<PreviewOverlayProps> = ({
   };
 
   return (
-    <div
-      style={{
-        position: "absolute",
-        bottom: 0,
-        left: 0,
-        right: 0,
-        height: "50%", // 960px tall
-        display: "flex",
-        flexDirection: "column",
-        justifyContent: "space-between", // Spread out title, metrics, and beats
-        padding: "64px",
-        fontFamily: "system-ui, -apple-system, sans-serif",
-        color: "#ffffff",
-        zIndex: 10,
-        pointerEvents: "none",
-        backdropFilter: "blur(24px)",
-        WebkitBackdropFilter: "blur(24px)",
-        background:
-          "linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(10,10,10,0.85) 15%, rgba(10,10,10,0.95) 100%)",
-      }}
-    >
+    <>
+      {/* Massive subtle background watermark BPM */}
+      <div
+        style={{
+          position: "absolute",
+          top: "12%",
+          left: 0,
+          right: 0,
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          justifyContent: "center",
+          fontFamily: "system-ui, -apple-system, sans-serif",
+          fontSize: "240px",
+          fontWeight: 950,
+          color: "rgba(255, 255, 255, 0.035)", // Subtle 3.5% opacity
+          letterSpacing: "8px",
+          pointerEvents: "none",
+          zIndex: 1, // Behind the figures, above the background grid
+        }}
+      >
+        {bpm} BPM
+      </div>
+
+      <div
+        style={{
+          position: "absolute",
+          bottom: 0,
+          left: 0,
+          right: 0,
+          height: "50%", // 960px tall
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "space-between", // Spread out title, metrics, and beats
+          padding: "64px",
+          fontFamily: "system-ui, -apple-system, sans-serif",
+          color: "#ffffff",
+          zIndex: 10,
+          pointerEvents: "none",
+          backdropFilter: "blur(24px)",
+          WebkitBackdropFilter: "blur(24px)",
+          background:
+            "linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(10,10,10,0.85) 15%, rgba(10,10,10,0.95) 100%)",
+        }}
+      >
       {/* Separator glow line */}
       <div
         style={{
@@ -318,5 +342,6 @@ export const PreviewOverlay: React.FC<PreviewOverlayProps> = ({
       </div>
 
     </div>
+    </>
   );
 };

@@ -48,13 +48,14 @@ function App() {
 
   // Metronome tick
   const [tickEnabled, setTickEnabled] = useState(false)
-  useMetronome({ bpm: currentBpm, enabled: tickEnabled })
 
   // Effective beats-per-rep for this selection (drives loop length)
   const effectiveBeatsPerRep =
     workoutType === 'pushups' ? pushupBeats
     : workoutType === 'running' ? runningBeats
     : currentWorkout.beatsPerRep
+
+  useMetronome({ bpm: currentBpm, enabled: tickEnabled, beatsPerRep: effectiveBeatsPerRep })
 
   // durationInFrames = exactly N reps at current BPM — this is what drives loop accuracy
   // Formula: frames_per_beat * beats_per_rep * reps

@@ -36,6 +36,7 @@ function scheduleTick(
 interface UseMetronomeOptions {
   bpm: number
   enabled: boolean
+  beatsPerRep: number
 }
 
 /**
@@ -43,7 +44,7 @@ interface UseMetronomeOptions {
  * Uses a lookahead scheduler (runs every 25ms, schedules 100ms ahead)
  * to keep clicks precisely in time regardless of JS event loop jitter.
  */
-export function useMetronome({ bpm, enabled }: UseMetronomeOptions) {
+export function useMetronome({ bpm, enabled, beatsPerRep }: UseMetronomeOptions) {
   const ctxRef = useRef<AudioContext | null>(null)
   const gainRef = useRef<GainNode | null>(null)
   const highBufferRef = useRef<AudioBuffer | null>(null)
@@ -77,7 +78,7 @@ export function useMetronome({ bpm, enabled }: UseMetronomeOptions) {
     }
   }, [])
 
-  const startScheduler = useCallback((bpmValue: number) => {
+  const startScheduler = useCallback((bpmValue: number, beatsCount: number) => {
     stopScheduler()
     const ctx = getCtx()
     if (ctx.state === 'suspended') ctx.resume()
@@ -97,7 +98,7 @@ export function useMetronome({ bpm, enabled }: UseMetronomeOptions) {
       const beat60 = 60 / bpmValue
 
       while (nextTickTimeRef.current < ctx.currentTime + LOOKAHEAD_SEC) {
-        const isAccent = beatCountRef.current % 4 === 0
+        const isAccent = beatCountRef.current % beatsCount === 0
         scheduleTick(ctx, isAccent ? high : low, nextTickTimeRef.current, gain)
         nextTickTimeRef.current += beat60
         beatCountRef.current += 1
@@ -108,12 +109,12 @@ export function useMetronome({ bpm, enabled }: UseMetronomeOptions) {
   // React to enabled/bpm changes
   useEffect(() => {
     if (enabled) {
-      startScheduler(bpm)
+      startScheduler(bpm, beatsPerRep)
     } else {
       stopScheduler()
     }
     return () => stopScheduler()
-  }, [enabled, bpm, startScheduler, stopScheduler])
+  }, [enabled, bpm, beatsPerRep, startScheduler, stopScheduler])
 
   // Cleanup on unmount
   useEffect(() => {

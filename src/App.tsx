@@ -97,7 +97,7 @@ function App() {
 
       {/* ── Settings sidebar ── */}
       <aside className="settings">
-        <h2>Workout Previewer</h2>
+        <h2>Tempo Animations</h2>
 
         {/* BPM control */}
         <div className="bpm-section">

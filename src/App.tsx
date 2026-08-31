@@ -47,7 +47,7 @@ function App() {
   const currentWorkout = WORKOUTS.find(w => w.id === workoutType)!
 
   // Metronome tick
-  const [tickEnabled] = useState(false)
+  const [tickEnabled, setTickEnabled] = useState(false)
   useMetronome({ bpm: currentBpm, enabled: tickEnabled })
 
   // Effective beats-per-rep for this selection (drives loop length)
@@ -130,6 +130,25 @@ function App() {
             style={{ '--pct': sliderPct } as React.CSSProperties}
             onChange={e => handleBpmChange(Number(e.target.value))}
           />
+        </div>
+
+        {/* Metronome audio tick control */}
+        <div>
+          <p className="section-label">Metronome Sound</p>
+          <div className="toggle-group">
+            <button
+              className={`toggle-btn${tickEnabled ? ' active' : ''}`}
+              onClick={() => setTickEnabled(true)}
+            >
+              🔊 On
+            </button>
+            <button
+              className={`toggle-btn${!tickEnabled ? ' active' : ''}`}
+              onClick={() => setTickEnabled(false)}
+            >
+              🔇 Off
+            </button>
+          </div>
         </div>
 
         {/* Pushup cadence */}

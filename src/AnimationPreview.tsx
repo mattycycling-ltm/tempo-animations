@@ -24,7 +24,7 @@ export const SitupAnimation: React.FC<{ bpm?: number }> = ({ bpm = 85 }) => {
   return (
     <AbsoluteFill style={{ backgroundColor: "#0a0a0a" }}>
       <Background />
-      <SitupFigure startFrame={0} bpm={bpm} top="6%" />
+      <SitupFigure startFrame={0} bpm={bpm} top="15%" />
       <Metronome bpm={bpm} durationInFrames={durationInFrames} />
       <PreviewOverlay title="ABS / SIT-UPS" bpm={bpm} intensity={intensity} repsToBeat="1-4" />
     </AbsoluteFill>
@@ -38,7 +38,7 @@ export const PullupAnimation: React.FC<{ bpm?: number }> = ({ bpm = 90 }) => {
   return (
     <AbsoluteFill style={{ backgroundColor: "#0a0a0a" }}>
       <Background />
-      <PullupFigure startFrame={0} bpm={bpm} top="6%" />
+      <PullupFigure startFrame={0} bpm={bpm} top="15%" />
       <Metronome bpm={bpm} durationInFrames={durationInFrames} />
       <PreviewOverlay title="PULL-UPS" bpm={bpm} intensity={intensity} repsToBeat="1-4" />
     </AbsoluteFill>
@@ -98,7 +98,7 @@ export const PushupAnimation: React.FC<{ bpm?: number; beatsPerRep?: 2 | 4 }> = 
   return (
     <AbsoluteFill style={{ backgroundColor: "#0a0a0a" }}>
       <Background />
-      <PushupFigure startFrame={0} bpm={bpm} beatsPerRep={beatsPerRep} top="6%" />
+      <PushupFigure startFrame={0} bpm={bpm} beatsPerRep={beatsPerRep} top="15%" />
       <Metronome bpm={bpm} durationInFrames={durationInFrames} beatsPerRep={beatsPerRep} />
       <PreviewOverlay title="PUSH-UPS" bpm={bpm} intensity={intensity} repsToBeat={repsToBeat} />
     </AbsoluteFill>
@@ -138,7 +138,7 @@ export const DipsAnimation: React.FC<{ bpm?: number }> = ({ bpm = 70 }) => {
   return (
     <AbsoluteFill style={{ backgroundColor: "#0a0a0a" }}>
       <Background />
-      <DipsFigure startFrame={0} bpm={bpm} top="6%" />
+      <DipsFigure startFrame={0} bpm={bpm} top="15%" />
       <Metronome bpm={bpm} durationInFrames={durationInFrames} beatsPerRep={2} />
       <PreviewOverlay title="DIPS" bpm={bpm} intensity={intensity} repsToBeat="1-2" />
     </AbsoluteFill>
@@ -155,7 +155,7 @@ export const BurpeeAnimation: React.FC<{ bpm?: number; title?: string; intensity
   return (
     <AbsoluteFill style={{ backgroundColor: "#0a0a0a" }}>
       <Background />
-      <BurpeeFigure startFrame={0} bpm={bpm} top="4%" variant={variant} />
+      <BurpeeFigure startFrame={0} bpm={bpm} top="13%" variant={variant} />
       <Metronome bpm={bpm} durationInFrames={durationInFrames} beatsPerRep={8} />
       <PreviewOverlay title={title} bpm={bpm} intensity={intensity} repsToBeat="1-8" />
     </AbsoluteFill>
@@ -170,7 +170,7 @@ export const RunningAnimation: React.FC<{ bpm: number; beatsPerRep?: 1 | 2 }> = 
   return (
     <AbsoluteFill style={{ backgroundColor: "#0a0a0a" }}>
       <Background />
-      <RunningFigure startFrame={0} bpm={bpm} top="6%" />
+      <RunningFigure startFrame={0} bpm={bpm} top="15%" />
       <Metronome bpm={bpm} durationInFrames={durationInFrames} beatsPerRep={beatsPerRep} />
       <PreviewOverlay title="RUNNING" bpm={bpm} intensity={intensity} repsToBeat={beatsPerRep === 1 ? "1-1" : "1-2"} />
     </AbsoluteFill>
@@ -183,7 +183,7 @@ export const WalkingAnimation: React.FC<{ bpm?: number }> = ({ bpm = 80 }) => {
   return (
     <AbsoluteFill style={{ backgroundColor: "#0a0a0a" }}>
       <Background />
-      <WalkingFigure startFrame={0} bpm={bpm} top="6%" />
+      <WalkingFigure startFrame={0} bpm={bpm} top="15%" />
       <Metronome bpm={bpm} durationInFrames={durationInFrames} beatsPerRep={1} />
       <PreviewOverlay title="WALKING" bpm={bpm} intensity={intensity} repsToBeat="1-1" />
     </AbsoluteFill>
@@ -196,7 +196,7 @@ export const JumpropeAnimation: React.FC<{ bpm?: number }> = ({ bpm = 110 }) => 
   return (
     <AbsoluteFill style={{ backgroundColor: "#0a0a0a" }}>
       <Background />
-      <JumpropeFigure startFrame={0} bpm={bpm} top="6%" />
+      <JumpropeFigure startFrame={0} bpm={bpm} top="15%" />
       <Metronome bpm={bpm} durationInFrames={durationInFrames} beatsPerRep={1} />
       <PreviewOverlay title="JUMPROPE" bpm={bpm} intensity={intensity} repsToBeat="1-1" />
     </AbsoluteFill>

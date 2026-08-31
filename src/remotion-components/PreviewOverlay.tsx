@@ -200,7 +200,7 @@ export const PreviewOverlay: React.FC<PreviewOverlayProps> = ({
           fontFamily: "system-ui, -apple-system, sans-serif",
           fontSize: "240px",
           fontWeight: 950,
-          color: "rgba(255, 255, 255, 0.035)", // Subtle 3.5% opacity
+          color: "rgba(255, 255, 255, 0.08)", // Subtle 8% opacity
           letterSpacing: "8px",
           pointerEvents: "none",
           zIndex: 1, // Behind the figures, above the background grid
@@ -215,7 +215,7 @@ export const PreviewOverlay: React.FC<PreviewOverlayProps> = ({
           bottom: 0,
           left: 0,
           right: 0,
-          height: "50%", // 960px tall
+          height: "38%", // Sit tighter to bottom (reduced from 50%)
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between", // Spread out title, metrics, and beats

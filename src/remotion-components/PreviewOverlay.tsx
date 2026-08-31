@@ -41,41 +41,41 @@ export const PreviewOverlay: React.FC<PreviewOverlayProps> = ({
   if (workout.includes("PUSH-UPS") || workout.includes("SIT-UPS")) {
     if (repsCount === 4) {
       if (currentBeatIndex < 2) {
-        phaseText = "↓ DOWN (ECCENTRIC)";
+        phaseText = "↓ DOWN";
         phaseColor = "#3b82f6"; // blue
       } else {
-        phaseText = "↑ UP (CONCENTRIC)";
+        phaseText = "↑ UP";
         phaseColor = "#10b981"; // green
       }
     } else if (repsCount === 2) {
       if (currentBeatIndex === 0) {
-        phaseText = "↓ DOWN (ECCENTRIC)";
+        phaseText = "↓ DOWN";
         phaseColor = "#3b82f6";
       } else {
-        phaseText = "↑ UP (CONCENTRIC)";
+        phaseText = "↑ UP";
         phaseColor = "#10b981";
       }
     }
   } else if (workout.includes("BURPEES")) {
     if (currentBeatIndex < 2) {
-      phaseText = "↓ SQUAT / KICK";
+      phaseText = "↓ SQUAT";
       phaseColor = "#3b82f6";
     } else if (currentBeatIndex < 6) {
       if (workout.includes("SIMPLE") || workout.includes("MODERATE")) {
-        phaseText = "⏸️ HOLD PLANK";
+        phaseText = "⏸️ HOLD";
         phaseColor = "#eab308"; // yellow
       } else {
         if (currentBeatIndex < 4) {
-          phaseText = "↓ PUSH-UP (DOWN)";
+          phaseText = "↓ DOWN";
           phaseColor = "#ef4444";
         } else {
-          phaseText = "↑ PUSH-UP (UP)";
+          phaseText = "↑ UP";
           phaseColor = "#10b981";
         }
       }
     } else {
       if (workout.includes("SIMPLE")) {
-        phaseText = "↑ STAND UP";
+        phaseText = "↑ UP";
         phaseColor = "#10b981";
       } else {
         phaseText = "⚡ JUMP";
@@ -84,28 +84,28 @@ export const PreviewOverlay: React.FC<PreviewOverlayProps> = ({
     }
   } else if (workout.includes("PULL-UPS")) {
     if (currentBeatIndex < 2) {
-      phaseText = "↑ UP (CONCENTRIC)";
+      phaseText = "↑ UP";
       phaseColor = "#10b981";
     } else {
-      phaseText = "↓ DOWN (ECCENTRIC)";
+      phaseText = "↓ DOWN";
       phaseColor = "#3b82f6";
     }
   } else if (workout.includes("RUNNING") || workout.includes("WALKING")) {
     if (repsCount === 2) {
       if (currentBeatIndex === 0) {
-        phaseText = "👟 RIGHT STRIKE";
+        phaseText = "👟 RIGHT";
         phaseColor = "#00ffcc";
       } else {
-        phaseText = "👟 LEFT STRIKE";
+        phaseText = "👟 LEFT";
         phaseColor = "#3b82f6";
       }
     }
   } else if (workout.includes("DIPS")) {
     if (currentBeatIndex === 0) {
-      phaseText = "↓ DOWN (ECCENTRIC)";
+      phaseText = "↓ DOWN";
       phaseColor = "#3b82f6";
     } else {
-      phaseText = "↑ UP (CONCENTRIC)";
+      phaseText = "↑ UP";
       phaseColor = "#10b981";
     }
   }
@@ -227,52 +227,68 @@ export const PreviewOverlay: React.FC<PreviewOverlayProps> = ({
         <div style={{ display: "flex", alignItems: "stretch", gap: "24px" }}>
           
           {/* Glowing Vertical Accent Line */}
-        <div
-          style={{
-            width: "8px",
-            borderRadius: "4px",
-            background: "linear-gradient(180deg, #00ffcc 0%, rgba(0,255,204,0.1) 100%)",
-            boxShadow: "0 0 20px rgba(0,255,204,0.5)",
-          }}
-        />
-
-        {/* Text Stack */}
-        <div style={{ display: "flex", flexDirection: "column", justifyContent: "center" }}>
-          
-          {/* Tracking Prefix */}
           <div
             style={{
-              fontSize: "28px",
-              fontWeight: 800,
-              color: "rgba(0, 255, 204, 0.8)",
-              textTransform: "uppercase",
-              letterSpacing: "6px",
-              marginBottom: "12px",
-              display: "flex",
-              alignItems: "center",
-              gap: "12px",
+              width: "8px",
+              borderRadius: "4px",
+              background: "linear-gradient(180deg, #00ffcc 0%, rgba(0,255,204,0.1) 100%)",
+              boxShadow: "0 0 20px rgba(0,255,204,0.5)",
             }}
-          >
-            <div style={{ width: "14px", height: "14px", backgroundColor: "#00ffcc", borderRadius: "50%", boxShadow: "0 0 12px #00ffcc" }} />
-            {repsCount > 1 ? `BEAT ${currentBeatIndex + 1} OF ${repsCount}` : "CONTINUOUS PACE"}
-          </div>
+          />
 
-          {/* Main Title */}
-          <h1
-            style={{
-              margin: 0,
-              fontSize: "80px",
-              fontWeight: 950,
-              letterSpacing: "4px",
-              color: "#ffffff",
-              textTransform: "uppercase",
-              textShadow: "0 4px 24px rgba(0,0,0,0.8)",
-              lineHeight: 1,
-            }}
-          >
-            {title}
-          </h1>
-        </div>
+          {/* Text Stack */}
+          <div style={{ display: "flex", flexDirection: "column", justifyContent: "center" }}>
+            
+            {/* Tracking Prefix */}
+            <div
+              style={{
+                fontSize: "28px",
+                fontWeight: 800,
+                color: "rgba(0, 255, 204, 0.8)",
+                textTransform: "uppercase",
+                letterSpacing: "6px",
+                marginBottom: "12px",
+                display: "flex",
+                alignItems: "center",
+                gap: "12px",
+              }}
+            >
+              <div style={{ width: "14px", height: "14px", backgroundColor: "#00ffcc", borderRadius: "50%", boxShadow: "0 0 12px #00ffcc" }} />
+              <span>{repsCount > 1 ? `BEAT ${currentBeatIndex + 1} OF ${repsCount}` : "CONTINUOUS PACE"}</span>
+              <span
+                style={{
+                  fontSize: "22px",
+                  fontWeight: 900,
+                  color: "#ffffff",
+                  backgroundColor: phaseColor,
+                  padding: "4px 16px",
+                  borderRadius: "12px",
+                  letterSpacing: "1px",
+                  marginLeft: "8px",
+                  textShadow: "none",
+                  boxShadow: `0 4px 12px ${phaseColor}40`,
+                }}
+              >
+                {phaseText}
+              </span>
+            </div>
+
+            {/* Main Title */}
+            <h1
+              style={{
+                margin: 0,
+                fontSize: "80px",
+                fontWeight: 950,
+                letterSpacing: "4px",
+                color: "#ffffff",
+                textTransform: "uppercase",
+                textShadow: "0 4px 24px rgba(0,0,0,0.8)",
+                lineHeight: 1,
+              }}
+            >
+              {title}
+            </h1>
+          </div>
         </div>
 
         {/* Right Side: Intensity Badge */}
@@ -292,57 +308,6 @@ export const PreviewOverlay: React.FC<PreviewOverlayProps> = ({
           >
             {intensity}
           </span>
-        </div>
-
-      </div>
-
-      {/* Middle Zone: Metrics Grid */}
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-        
-        {/* Left: Hero BPM */}
-        <div>
-          <div
-            style={{
-              fontSize: "140px",
-              fontWeight: 950,
-              color: "#ffffff",
-              display: "flex",
-              alignItems: "baseline",
-              gap: "16px",
-              lineHeight: "1",
-              textShadow: "0 4px 32px rgba(255,255,255,0.1)",
-            }}
-          >
-            {bpm}
-            <span
-              style={{
-                fontSize: "40px",
-                color: "rgba(255, 255, 255, 0.45)",
-                fontWeight: 700,
-              }}
-            >
-              BPM
-            </span>
-          </div>
-        </div>
-
-        {/* Right: Phase Text */}
-        <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "flex-end", textAlign: "right" }}>
-          <div
-            style={{
-              fontSize: "40px",
-              fontWeight: 800,
-              color: phaseColor,
-              padding: "16px 40px",
-              borderRadius: "48px",
-              border: `2px solid ${phaseColor}80`,
-              backgroundColor: `${phaseColor}10`,
-              boxShadow: `inset 0 0 16px ${phaseColor}20, 0 8px 32px ${phaseColor}20`,
-              textShadow: `0 0 20px ${phaseColor}40`,
-            }}
-          >
-            {phaseText}
-          </div>
         </div>
 
       </div>

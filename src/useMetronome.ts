@@ -1,0 +1,125 @@
+import { useCallback, useEffect, useRef } from 'react'
+
+/**
+ * Generates a short synthetic click sound using raw PCM data.
+ * pitch='high' → accent tick (beat 1), pitch='low' → normal tick
+ */
+function createTickBuffer(ctx: AudioContext, pitch: 'high' | 'low'): AudioBuffer {
+  const sampleRate = ctx.sampleRate
+  const durationSec = 0.06
+  const buffer = ctx.createBuffer(1, Math.floor(sampleRate * durationSec), sampleRate)
+  const data = buffer.getChannelData(0)
+  const freq = pitch === 'high' ? 1100 : 750
+  for (let i = 0; i < data.length; i++) {
+    const t = i / sampleRate
+    const envelope = Math.exp(-t * 100) // punchy decay
+    data[i] = Math.sin(2 * Math.PI * freq * t) * envelope * 0.6
+  }
+  return buffer
+}
+
+/**
+ * Schedules a single tick at the given AudioContext time.
+ */
+function scheduleTick(
+  ctx: AudioContext,
+  buffer: AudioBuffer,
+  atTime: number,
+  gainNode: GainNode
+) {
+  const source = ctx.createBufferSource()
+  source.buffer = buffer
+  source.connect(gainNode)
+  source.start(atTime)
+}
+
+interface UseMetronomeOptions {
+  bpm: number
+  enabled: boolean
+}
+
+/**
+ * Web Audio API metronome hook.
+ * Uses a lookahead scheduler (runs every 25ms, schedules 100ms ahead)
+ * to keep clicks precisely in time regardless of JS event loop jitter.
+ */
+export function useMetronome({ bpm, enabled }: UseMetronomeOptions) {
+  const ctxRef = useRef<AudioContext | null>(null)
+  const gainRef = useRef<GainNode | null>(null)
+  const highBufferRef = useRef<AudioBuffer | null>(null)
+  const lowBufferRef = useRef<AudioBuffer | null>(null)
+  const nextTickTimeRef = useRef<number>(0)
+  const beatCountRef = useRef<number>(0)
+  const schedulerRef = useRef<ReturnType<typeof setInterval> | null>(null)
+
+  const LOOKAHEAD_SEC = 0.1   // schedule ticks this far ahead
+  const SCHEDULE_INTERVAL = 25 // ms between scheduler runs
+
+  // Lazily create AudioContext on first enable (requires user gesture)
+  const getCtx = useCallback(() => {
+    if (!ctxRef.current) {
+      const ctx = new AudioContext()
+      const gain = ctx.createGain()
+      gain.gain.value = 1.0
+      gain.connect(ctx.destination)
+      gainRef.current = gain
+      ctxRef.current = ctx
+      highBufferRef.current = createTickBuffer(ctx, 'high')
+      lowBufferRef.current = createTickBuffer(ctx, 'low')
+    }
+    return ctxRef.current
+  }, [])
+
+  const stopScheduler = useCallback(() => {
+    if (schedulerRef.current !== null) {
+      clearInterval(schedulerRef.current)
+      schedulerRef.current = null
+    }
+  }, [])
+
+  const startScheduler = useCallback((bpmValue: number) => {
+    stopScheduler()
+    const ctx = getCtx()
+    if (ctx.state === 'suspended') ctx.resume()
+
+    nextTickTimeRef.current = ctx.currentTime + 0.05 // small initial delay
+    beatCountRef.current = 0
+
+    schedulerRef.current = setInterval(() => {
+      const ctx = ctxRef.current
+      const gain = gainRef.current
+      const high = highBufferRef.current
+      const low = lowBufferRef.current
+      if (!ctx || !gain || !high || !low) return
+
+      // Refresh buffers if BPM changed (bpmValue captured in closure — safe since
+      // we restart the scheduler on every BPM change)
+      const beat60 = 60 / bpmValue
+
+      while (nextTickTimeRef.current < ctx.currentTime + LOOKAHEAD_SEC) {
+        const isAccent = beatCountRef.current % 4 === 0
+        scheduleTick(ctx, isAccent ? high : low, nextTickTimeRef.current, gain)
+        nextTickTimeRef.current += beat60
+        beatCountRef.current += 1
+      }
+    }, SCHEDULE_INTERVAL)
+  }, [getCtx, stopScheduler])
+
+  // React to enabled/bpm changes
+  useEffect(() => {
+    if (enabled) {
+      startScheduler(bpm)
+    } else {
+      stopScheduler()
+    }
+    return () => stopScheduler()
+  }, [enabled, bpm, startScheduler, stopScheduler])
+
+  // Cleanup on unmount
+  useEffect(() => {
+    return () => {
+      stopScheduler()
+      ctxRef.current?.close()
+    }
+  }, [stopScheduler])
+}

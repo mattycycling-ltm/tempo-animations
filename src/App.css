@@ -1,0 +1,230 @@
+/* ─── Layout ─────────────────────────────────────────────── */
+.app {
+  display: grid;
+  grid-template-columns: 380px 1fr;
+  min-height: 100dvh;
+  background: #0d0d0f;
+  color: #f0f0f2;
+  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+}
+
+@media (max-width: 900px) {
+  .app {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+}
+
+/* ─── Sidebar / Settings Panel ───────────────────────────── */
+.settings {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: 1.5rem;
+  border-right: 1px solid #1e1e24;
+  overflow-y: auto;
+}
+
+@media (max-width: 900px) {
+  .settings {
+    border-right: none;
+    border-bottom: 1px solid #1e1e24;
+    padding: 1rem;
+    gap: 1rem;
+  }
+}
+
+.settings h2 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #7c7c9a;
+  margin: 0;
+}
+
+/* ─── Workout Type Grid ───────────────────────────────────── */
+.workout-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+}
+
+@media (max-width: 900px) {
+  .workout-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .workout-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.workout-btn {
+  padding: 0.6rem 0.25rem;
+  border: 1px solid #2a2a35;
+  border-radius: 8px;
+  background: #18181f;
+  color: #9090a8;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.workout-btn:hover {
+  background: #22222e;
+  color: #d0d0e8;
+  border-color: #3d3d50;
+}
+
+.workout-btn.active {
+  background: #3730a3;
+  color: #fff;
+  border-color: #4f46e5;
+}
+
+/* ─── Section labels ────────────────────────────────────────── */
+.section-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #6060788;
+  color: #606078;
+  margin-bottom: 0.5rem;
+}
+
+/* ─── BPM Controls ────────────────────────────────────────── */
+.bpm-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.bpm-display {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.bpm-number {
+  font-size: 2.5rem;
+  font-weight: 800;
+  color: #c7c7f0;
+  line-height: 1;
+  min-width: 4rem;
+}
+
+.bpm-unit {
+  font-size: 0.85rem;
+  color: #606078;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.bpm-input {
+  width: 100%;
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(
+    to right,
+    #4f46e5 var(--pct, 50%),
+    #2a2a38 var(--pct, 50%)
+  );
+  outline: none;
+  cursor: pointer;
+}
+
+.bpm-input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #4f46e5;
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.3);
+  cursor: pointer;
+  transition: box-shadow 0.15s;
+}
+
+.bpm-input::-webkit-slider-thumb:hover {
+  box-shadow: 0 0 0 5px rgba(79, 70, 229, 0.4);
+}
+
+.bpm-input::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border: none;
+  border-radius: 50%;
+  background: #4f46e5;
+  cursor: pointer;
+}
+
+/* ─── Option Toggles (cadence / variant) ─────────────────── */
+.toggle-group {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.toggle-btn {
+  flex: 1;
+  padding: 0.5rem 0.25rem;
+  border: 1px solid #2a2a35;
+  border-radius: 6px;
+  background: #18181f;
+  color: #9090a8;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+  text-align: center;
+}
+
+.toggle-btn.active {
+  background: #1e1b4b;
+  color: #a5b4fc;
+  border-color: #4f46e5;
+}
+
+.toggle-btn:hover:not(.active) {
+  background: #22222e;
+  color: #d0d0e8;
+}
+
+/* ─── Player Area ─────────────────────────────────────────── */
+.player-area {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background: #0a0a0c;
+}
+
+@media (max-width: 900px) {
+  .player-area {
+    padding: 1rem;
+    min-height: 60vw;
+  }
+}
+
+.player-wrap {
+  height: 82vh;
+  aspect-ratio: 9 / 16;
+  max-height: 100%;
+}
+
+@media (max-width: 900px) {
+  .player-wrap {
+    height: auto;
+    width: min(100%, 340px);
+    aspect-ratio: 9 / 16;
+  }
+}

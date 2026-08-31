@@ -206,7 +206,7 @@ function App() {
       <main className="player-area">
         <div className="player-wrap">
           <Player
-            key={`${workoutType}-${pushupBeats}-${runningBeats}-${burpeeVariant}`}
+            key={`${workoutType}-${currentBpm}-${pushupBeats}-${runningBeats}-${burpeeVariant}`}
             component={renderAnimation}
             durationInFrames={durationInFrames}
             compositionWidth={1080}

@@ -29,9 +29,9 @@ export const PreviewOverlay: React.FC<PreviewOverlayProps> = ({
   const repsCount = repsToBeat === "1-8" ? 8 : repsToBeat === "1-4" ? 4 : repsToBeat === "1-2" ? 2 : 1;
 
   const beatFrames = fps * (60 / bpm);
-  const repFrames = beatFrames * repsCount;
-  const progress = Math.max(0, frame) % repFrames;
-  const currentBeatIndex = Math.floor(progress / beatFrames);
+  // Use integer-based beat tracking to avoid floating-point drift with modulo
+  const currentBeatInTotal = Math.floor(frame / beatFrames);
+  const currentBeatIndex = currentBeatInTotal % repsCount;
 
   // Determine exercise movement phase
   const workout = title.toUpperCase();

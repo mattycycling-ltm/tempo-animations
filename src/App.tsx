@@ -99,22 +99,6 @@ function App() {
       <aside className="settings">
         <h2>Workout Previewer</h2>
 
-        {/* Workout selector */}
-        <div>
-          <p className="section-label">Exercise</p>
-          <div className="workout-grid">
-            {WORKOUTS.map(w => (
-              <button
-                key={w.id}
-                className={`workout-btn${workoutType === w.id ? ' active' : ''}`}
-                onClick={() => setWorkoutType(w.id)}
-              >
-                {w.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
         {/* BPM control */}
         <div className="bpm-section">
           <p className="section-label">Tempo</p>
@@ -149,6 +133,22 @@ function App() {
             >
               🔇 Off
             </button>
+          </div>
+        </div>
+
+        {/* Workout selector */}
+        <div>
+          <p className="section-label">Exercise</p>
+          <div className="workout-grid">
+            {WORKOUTS.map(w => (
+              <button
+                key={w.id}
+                className={`workout-btn${workoutType === w.id ? ' active' : ''}`}
+                onClick={() => setWorkoutType(w.id)}
+              >
+                {w.label}
+              </button>
+            ))}
           </div>
         </div>
 

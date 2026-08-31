@@ -200,9 +200,8 @@ export const PreviewOverlay: React.FC<PreviewOverlayProps> = ({
           fontFamily: "system-ui, -apple-system, sans-serif",
           fontSize: "480px",
           fontWeight: 950,
-          color: "#ffffff", // Solid white fill
-          WebkitTextStroke: "8px #ef4444", // Solid red outline
-          opacity: 0.07, // Uniform opacity applied to container to eliminate outline overlay artifacts
+          color: "#ffffff", // Flat white fill
+          opacity: 0.06, // Flat 6% opacity
           letterSpacing: "-12px", // Cool blocky condensed spacing
           lineHeight: 1,
           pointerEvents: "none",

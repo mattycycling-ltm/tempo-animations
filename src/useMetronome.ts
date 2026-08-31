@@ -60,13 +60,15 @@ export function useMetronome({ bpm, enabled, beatsPerRep }: UseMetronomeOptions)
   const getCtx = useCallback(() => {
     if (!ctxRef.current) {
       const ctx = new AudioContext()
-      const gain = ctx.createGain()
-      gain.gain.value = 1.0
-      gain.connect(ctx.destination)
-      gainRef.current = gain
       ctxRef.current = ctx
       highBufferRef.current = createTickBuffer(ctx, 'high')
       lowBufferRef.current = createTickBuffer(ctx, 'low')
+    }
+    if (!gainRef.current && ctxRef.current) {
+      const gain = ctxRef.current.createGain()
+      gain.gain.value = 1.0
+      gain.connect(ctxRef.current.destination)
+      gainRef.current = gain
     }
     return ctxRef.current
   }, [])
@@ -75,6 +77,14 @@ export function useMetronome({ bpm, enabled, beatsPerRep }: UseMetronomeOptions)
     if (schedulerRef.current !== null) {
       clearInterval(schedulerRef.current)
       schedulerRef.current = null
+    }
+    if (gainRef.current) {
+      try {
+        gainRef.current.disconnect()
+      } catch (e) {
+        console.warn("Failed to disconnect gain node:", e)
+      }
+      gainRef.current = null
     }
   }, [])
 

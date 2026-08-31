@@ -205,20 +205,20 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1.5rem;
+  padding: 0.75rem;
   background: #0a0a0c;
 }
 
 @media (max-width: 900px) {
   .player-area {
     grid-row: 1;
-    padding: 1rem;
-    min-height: 60vw;
+    padding: 0;
+    min-height: 55vh;
   }
 }
 
 .player-wrap {
-  height: 82vh;
+  height: 90vh;
   aspect-ratio: 9 / 16;
   max-height: 100%;
 }
@@ -226,7 +226,7 @@
 @media (max-width: 900px) {
   .player-wrap {
     height: auto;
-    width: min(100%, 340px);
+    width: min(100%, 380px);
     aspect-ratio: 9 / 16;
   }
 }

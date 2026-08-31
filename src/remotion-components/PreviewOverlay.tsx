@@ -190,7 +190,7 @@ export const PreviewOverlay: React.FC<PreviewOverlayProps> = ({
       <div
         style={{
           position: "absolute",
-          top: "12%",
+          top: "10%",
           left: 0,
           right: 0,
           display: "flex",
@@ -198,15 +198,16 @@ export const PreviewOverlay: React.FC<PreviewOverlayProps> = ({
           alignItems: "center",
           justifyContent: "center",
           fontFamily: "system-ui, -apple-system, sans-serif",
-          fontSize: "240px",
+          fontSize: "480px",
           fontWeight: 950,
           color: "rgba(255, 255, 255, 0.08)", // Subtle 8% opacity
-          letterSpacing: "8px",
+          letterSpacing: "-12px", // Cool blocky condensed spacing
+          lineHeight: 1,
           pointerEvents: "none",
           zIndex: 1, // Behind the figures, above the background grid
         }}
       >
-        {bpm} BPM
+        {bpm}
       </div>
 
       <div

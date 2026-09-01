@@ -2,6 +2,7 @@ import './App.css'
 import { useMemo, useState } from 'react'
 import { Player } from '@remotion/player'
 import { useMetronome } from './useMetronome'
+import type { WorkoutType, BurpeeVariant } from './types'
 import {
   PushupAnimation,
   PullupAnimation,
@@ -12,9 +13,6 @@ import {
   WalkingAnimation,
   JumpropeAnimation,
 } from './AnimationPreview'
-
-type WorkoutType = 'pushups' | 'pullups' | 'abs' | 'dips' | 'burpees' | 'running' | 'walking' | 'jumprope'
-type BurpeeVariant = 'SIMPLE' | 'MODERATE' | 'FULL'
 
 const WORKOUTS: { id: WorkoutType; label: string; defaultBpm: number; beatsPerRep: number }[] = [
   { id: 'pushups',  label: 'Push-ups',  defaultBpm: 120, beatsPerRep: 4 },
@@ -31,23 +29,48 @@ const FPS = 60
 const REPS_TO_SHOW = 4
 
 function App() {
-  const [workoutType, setWorkoutType] = useState<WorkoutType>('pushups')
+  // ── Parse URL parameters for external control ──
+  // Usage: ?workout=dips&bpm=120&beats=2&variant=FULL&metronome=on&controls=false
+  const urlParams = useMemo(() => new URLSearchParams(window.location.search), [])
 
-  // Per-workout BPM state, seeded from defaults
-  const [bpmState, setBpmState] = useState<Record<WorkoutType, number>>(
-    Object.fromEntries(WORKOUTS.map(w => [w.id, w.defaultBpm])) as Record<WorkoutType, number>
-  )
+  const urlWorkout = urlParams.get('workout') as WorkoutType | null
+  const urlBpm = urlParams.get('bpm')
+  const urlBeats = urlParams.get('beats')
+  const urlVariant = urlParams.get('variant')?.toUpperCase() as BurpeeVariant | null
+  const urlMetronome = urlParams.get('metronome')
+  const hideControls = urlParams.get('controls') === 'false'
+
+  const validWorkouts = WORKOUTS.map(w => w.id)
+  const initialWorkout: WorkoutType = urlWorkout && validWorkouts.includes(urlWorkout) ? urlWorkout : 'pushups'
+
+  const [workoutType, setWorkoutType] = useState<WorkoutType>(initialWorkout)
+
+  // Per-workout BPM state, seeded from defaults (URL bpm overrides the initial workout's default)
+  const [bpmState, setBpmState] = useState<Record<WorkoutType, number>>(() => {
+    const defaults = Object.fromEntries(WORKOUTS.map(w => [w.id, w.defaultBpm])) as Record<WorkoutType, number>
+    if (urlBpm) {
+      const parsed = Number(urlBpm)
+      if (parsed >= 50 && parsed <= 200) defaults[initialWorkout] = parsed
+    }
+    return defaults
+  })
 
   // Exercise-specific sub-options
-  const [pushupBeats, setPushupBeats] = useState<2 | 4>(4)
-  const [runningBeats, setRunningBeats] = useState<1 | 2>(1)
-  const [burpeeVariant, setBurpeeVariant] = useState<BurpeeVariant>('FULL')
+  const [pushupBeats, setPushupBeats] = useState<2 | 4>(
+    urlBeats === '2' ? 2 : urlBeats === '4' ? 4 : 4
+  )
+  const [runningBeats, setRunningBeats] = useState<1 | 2>(
+    urlBeats === '2' ? 2 : urlBeats === '1' ? 1 : 1
+  )
+  const [burpeeVariant, setBurpeeVariant] = useState<BurpeeVariant>(
+    urlVariant && ['SIMPLE', 'MODERATE', 'FULL'].includes(urlVariant) ? urlVariant : 'FULL'
+  )
 
   const currentBpm = bpmState[workoutType]
   const currentWorkout = WORKOUTS.find(w => w.id === workoutType)!
 
   // Metronome tick
-  const [tickEnabled, setTickEnabled] = useState(false)
+  const [tickEnabled, setTickEnabled] = useState(urlMetronome === 'on')
 
   // Effective beats-per-rep for this selection (drives loop length)
   const effectiveBeatsPerRep =
@@ -96,6 +119,7 @@ function App() {
     <div className="app">
 
       {/* ── Settings sidebar ── */}
+      {!hideControls && (
       <aside className="settings">
         <h2>Tempo Animations</h2>
 
@@ -201,6 +225,7 @@ function App() {
           </div>
         </div>
       </aside>
+      )}
 
       {/* ── Player area ── */}
       <main className="player-area">

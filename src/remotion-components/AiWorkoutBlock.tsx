@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, Sequence, useCurrentFrame, useVideoConfig, interpolate, Video } from "remotion";
+import { AbsoluteFill, Sequence, useCurrentFrame, useVideoConfig, Video } from "remotion";
 
 export const AiWorkoutBlock: React.FC<{
   workoutName: string;
@@ -13,24 +13,12 @@ export const AiWorkoutBlock: React.FC<{
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
-  // 10 seconds intro, then workout video
-  const totalDuration = introDurationFrames + workoutDurationFrames;
   
   // Metronome pulsing logic
   const beatFrames = fps * (60 / Math.max(bpm, 1));
-  const beatPhase = Math.max(0, Math.min(1, Math.abs(frame % beatFrames) / beatFrames));
   
   // Calculate current beat number (1 to beatsPerRep)
   const currentCount = (Math.floor(frame / beatFrames) % beatsPerRep) + 1;
-  
-  const pulseScale = interpolate(beatPhase, [0, 0.5, 1], [1, 1.2, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
-  const pulseOpacity = interpolate(beatPhase, [0, 0.5, 1], [1, 0.5, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
 
   const renderBeatTracker = () => {
     if (beatsPerRep === 1) {

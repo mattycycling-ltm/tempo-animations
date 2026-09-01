@@ -1,5 +1,5 @@
 import React from "react";
-import { OffthreadVideo, Sequence, useVideoConfig, staticFile, Loop } from "remotion";
+import { OffthreadVideo, Sequence, staticFile, Loop } from "remotion";
 
 export const VariableSpeedVideo: React.FC<{
   src: string;
@@ -7,7 +7,6 @@ export const VariableSpeedVideo: React.FC<{
   beatsPerRep: number; // usually 4
   top?: string | number;
 }> = ({ src, bpm: _bpm, beatsPerRep: _beatsPerRep, top = "10%" }) => {
-  const { fps: _fps } = useVideoConfig();
 
   // 1. Scene Definitions (Frame ranges in the raw 13.53s video)
   // Scene 1: Back view pull-up attempts (Frames 0 to 185)

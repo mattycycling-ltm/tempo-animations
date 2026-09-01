@@ -7,7 +7,7 @@ const fmt = (s: number) => {
   return `${m}:${sec}`;
 };
 
-type WorkoutType = "abs" | "pushups" | "spincycle" | "pullups" | "dips";
+type WorkoutType = "abs" | "pushups" | "spincycle" | "pullups" | "dips" | "burpees" | "running" | "walking" | "jumprope";
 
 const HUD_LABELS: Record<WorkoutType, string> = {
   abs: "ABS 01",
@@ -15,6 +15,10 @@ const HUD_LABELS: Record<WorkoutType, string> = {
   spincycle: "SPIN CYCLE 01",
   pullups: "PULL UPS 01",
   dips: "DIPS 01",
+  burpees: "BURPEES 01",
+  running: "RUNNING 01",
+  walking: "WALKING 01",
+  jumprope: "JUMP ROPE 01",
 };
 
 export const Hud: React.FC<{

@@ -1,5 +1,12 @@
 // ─── Shared figure constants ──────────────────────────────────────────────────
 // All workout figures must import from here to stay visually consistent.
+//
+// NOTE ON OVERRIDES: Some exercises intentionally override FIGURE_WIDTH and
+// FIGURE_VIEWBOX to reframe the SVG canvas for their body orientation:
+//   - PushupFigure  → 1.5× width, viewBox "0 100 180 120" (horizontal plank)
+//   - SitupFigure   → 1.8× width, viewBox "-60 -15 270 200" (reclined angle)
+//   - CyclistFigure → custom width 560, viewBox "40 -30 220 250" (bike + rider)
+// This is intentional — do not "fix" these back to the defaults.
 
 // Container
 export const FIGURE_WIDTH   = 700;
@@ -27,3 +34,12 @@ export const SW_ARM   = 6;
 export const C_BODY   = "#f5f1ea";  // main body / front limbs
 export const C_BACK   = "#777";     // back/secondary limbs
 export const C_ACCENT = "#ff2e2e";  // accent (grip dots, highlights)
+
+// ─── Base interface for figure components ─────────────────────────────────────
+// All figure components should accept at least these props.
+// Some figures extend this with additional props (e.g. beatsPerRep, variant).
+export interface BaseFigureProps {
+  startFrame: number;
+  bpm: number;
+  top?: string | number;
+}

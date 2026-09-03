@@ -37,6 +37,8 @@ interface UseMetronomeOptions {
   bpm: number
   enabled: boolean
   beatsPerRep: number
+  playerRef?: React.RefObject<import('@remotion/player').PlayerRef | null>
+  fps?: number
 }
 
 /**
@@ -44,7 +46,7 @@ interface UseMetronomeOptions {
  * Uses a lookahead scheduler (runs every 25ms, schedules 100ms ahead)
  * to keep clicks precisely in time regardless of JS event loop jitter.
  */
-export function useMetronome({ bpm, enabled, beatsPerRep }: UseMetronomeOptions) {
+export function useMetronome({ bpm, enabled, beatsPerRep, playerRef, fps = 60 }: UseMetronomeOptions) {
   const ctxRef = useRef<AudioContext | null>(null)
   const gainRef = useRef<GainNode | null>(null)
   const highBufferRef = useRef<AudioBuffer | null>(null)
@@ -97,8 +99,30 @@ export function useMetronome({ bpm, enabled, beatsPerRep }: UseMetronomeOptions)
       ctx.resume().catch(() => {})
     }
 
-    nextTickTimeRef.current = ctx.currentTime + 0.05 // small initial delay
-    beatCountRef.current = 0
+    let initialDelay = 0.05
+    let initialBeat = 0
+
+    if (playerRef?.current && fps) {
+      // Sync to the current frame of the Remotion Player
+      const frame = playerRef.current.getCurrentFrame()
+      const framesPerBeat = fps * (60 / bpmValue)
+      
+      // Calculate how many beats have elapsed exactly
+      const currentBeatExact = frame / framesPerBeat
+      
+      // We want to schedule the *strictly next* beat that hasn't happened yet
+      const nextBeat = Math.floor(currentBeatExact) + 1
+      
+      // How many frames until that next beat?
+      const framesUntilNext = (nextBeat * framesPerBeat) - frame
+      
+      // Convert those frames back to seconds for AudioContext scheduling
+      initialDelay = framesUntilNext / fps
+      initialBeat = nextBeat
+    }
+
+    nextTickTimeRef.current = ctx.currentTime + initialDelay
+    beatCountRef.current = initialBeat
 
     schedulerRef.current = setInterval(() => {
       const ctx = ctxRef.current
@@ -116,7 +140,7 @@ export function useMetronome({ bpm, enabled, beatsPerRep }: UseMetronomeOptions)
         beatCountRef.current += 1
       }
     }, SCHEDULE_INTERVAL)
-  }, [getCtx, stopScheduler])
+  }, [getCtx, stopScheduler, playerRef, fps])
 
   // Mark user interaction globally
   useEffect(() => {

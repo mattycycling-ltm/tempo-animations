@@ -1,5 +1,5 @@
 import './App.css'
-import { useMemo, useState } from 'react'
+import { useMemo, useState, useRef } from 'react'
 import { Player } from '@remotion/player'
 import { useMetronome } from './useMetronome'
 import type { WorkoutType, BurpeeVariant } from './types'
@@ -140,7 +140,17 @@ function App() {
     : workoutType === 'running' ? runningBeats
     : currentWorkout.beatsPerRep
 
-  useMetronome({ bpm: currentBpm, enabled: tickEnabled, beatsPerRep: effectiveBeatsPerRep })
+  const [started, setStarted] = useState(hideControls)
+
+  const playerRef = useRef<import('@remotion/player').PlayerRef>(null)
+
+  useMetronome({ 
+    bpm: currentBpm, 
+    enabled: started && tickEnabled, 
+    beatsPerRep: effectiveBeatsPerRep,
+    playerRef,
+    fps: FPS
+  })
 
   const durationInFrames = useMemo(() => {
     const framesPerBeat = FPS * (60 / currentBpm)
@@ -170,6 +180,43 @@ function App() {
       case 'pushups':
       default:         return <PushupAnimation bpm={currentBpm} beatsPerRep={pushupBeats} />
     }
+  }
+
+  if (!started) {
+    return (
+      <div style={{
+        position: 'fixed', inset: 0, display: 'flex', flexDirection: 'column',
+        alignItems: 'center', justifyContent: 'center', background: '#0f172a', color: 'white',
+        zIndex: 100, fontFamily: 'sans-serif'
+      }}>
+        <h1 style={{ fontSize: '2.5rem', marginBottom: '8px', textAlign: 'center' }}>Tempo Animations</h1>
+        <p style={{ marginBottom: '32px', color: '#94a3b8', fontSize: '1.2rem', textAlign: 'center' }}>Select your workout to begin</p>
+        
+        <div style={{ width: '300px', marginBottom: '40px' }}>
+          <p className="section-label" style={{ textAlign: 'left', marginBottom: '8px' }}>Exercise</p>
+          <CustomSelect
+            value={workoutType}
+            onChange={(val) => setWorkoutType(val)}
+            options={WORKOUTS.map(w => ({ label: w.label, value: w.id }))}
+          />
+        </div>
+        
+        <button 
+          style={{
+            padding: '16px 48px', fontSize: '1.2rem', background: '#10b981', color: 'white', 
+            border: 'none', borderRadius: '12px', cursor: 'pointer', fontWeight: 'bold',
+            boxShadow: '0 4px 6px rgba(0,0,0,0.1)', transition: 'transform 0.1s, background 0.2s'
+          }}
+          onMouseEnter={e => e.currentTarget.style.background = '#059669'}
+          onMouseLeave={e => e.currentTarget.style.background = '#10b981'}
+          onMouseDown={e => e.currentTarget.style.transform = 'scale(0.98)'}
+          onMouseUp={e => e.currentTarget.style.transform = 'scale(1)'}
+          onClick={() => setStarted(true)}
+        >
+          Start Workout
+        </button>
+      </div>
+    )
   }
 
   return (
@@ -308,6 +355,7 @@ function App() {
       <main className="player-area">
         <div className="player-wrap">
           <Player
+            ref={playerRef}
             key={`${workoutType}-${currentBpm}-${pushupBeats}-${runningBeats}-${burpeeVariant}`}
             component={renderAnimation}
             durationInFrames={durationInFrames}

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 /**
  * Generates a short synthetic click sound using raw PCM data.
@@ -56,10 +56,12 @@ export function useMetronome({ bpm, enabled, beatsPerRep }: UseMetronomeOptions)
   const LOOKAHEAD_SEC = 0.1   // schedule ticks this far ahead
   const SCHEDULE_INTERVAL = 25 // ms between scheduler runs
 
-  // Lazily create AudioContext on first enable (requires user gesture)
+  const [hasInteracted, setHasInteracted] = useState(false)
+
+  // Lazily create AudioContext (requires user gesture)
   const getCtx = useCallback(() => {
     if (!ctxRef.current) {
-      const ctx = new AudioContext()
+      const ctx = new window.AudioContext()
       ctxRef.current = ctx
       highBufferRef.current = createTickBuffer(ctx, 'high')
       lowBufferRef.current = createTickBuffer(ctx, 'low')
@@ -91,7 +93,9 @@ export function useMetronome({ bpm, enabled, beatsPerRep }: UseMetronomeOptions)
   const startScheduler = useCallback((bpmValue: number, beatsCount: number) => {
     stopScheduler()
     const ctx = getCtx()
-    if (ctx.state === 'suspended') ctx.resume()
+    if (ctx.state === 'suspended') {
+      ctx.resume().catch(() => {})
+    }
 
     nextTickTimeRef.current = ctx.currentTime + 0.05 // small initial delay
     beatCountRef.current = 0
@@ -103,8 +107,6 @@ export function useMetronome({ bpm, enabled, beatsPerRep }: UseMetronomeOptions)
       const low = lowBufferRef.current
       if (!ctx || !gain || !high || !low) return
 
-      // Refresh buffers if BPM changed (bpmValue captured in closure — safe since
-      // we restart the scheduler on every BPM change)
       const beat60 = 60 / bpmValue
 
       while (nextTickTimeRef.current < ctx.currentTime + LOOKAHEAD_SEC) {
@@ -116,15 +118,36 @@ export function useMetronome({ bpm, enabled, beatsPerRep }: UseMetronomeOptions)
     }, SCHEDULE_INTERVAL)
   }, [getCtx, stopScheduler])
 
-  // React to enabled/bpm changes
+  // Mark user interaction globally
   useEffect(() => {
-    if (enabled) {
+    const onInteract = () => {
+      if (!hasInteracted) {
+        setHasInteracted(true)
+        // Immediately resume if context exists
+        if (ctxRef.current && ctxRef.current.state === 'suspended') {
+          ctxRef.current.resume().catch(() => {})
+        }
+      }
+    }
+    window.addEventListener('click', onInteract)
+    window.addEventListener('touchstart', onInteract)
+    window.addEventListener('keydown', onInteract)
+    return () => {
+      window.removeEventListener('click', onInteract)
+      window.removeEventListener('touchstart', onInteract)
+      window.removeEventListener('keydown', onInteract)
+    }
+  }, [hasInteracted])
+
+  // React to enabled/bpm/interaction changes
+  useEffect(() => {
+    if (enabled && hasInteracted) {
       startScheduler(bpm, beatsPerRep)
     } else {
       stopScheduler()
     }
     return () => stopScheduler()
-  }, [enabled, bpm, beatsPerRep, startScheduler, stopScheduler])
+  }, [enabled, bpm, beatsPerRep, hasInteracted, startScheduler, stopScheduler])
 
   // Cleanup on unmount
   useEffect(() => {
@@ -134,3 +157,4 @@ export function useMetronome({ bpm, enabled, beatsPerRep }: UseMetronomeOptions)
     }
   }, [stopScheduler])
 }
+

@@ -280,7 +280,6 @@ export const PreviewOverlay: React.FC<PreviewOverlayProps> = ({
               }}
             >
               <div style={{ width: "14px", height: "14px", backgroundColor: "#00ffcc", borderRadius: "50%", boxShadow: "0 0 12px #00ffcc" }} />
-              <span>{repsCount > 1 ? `BEAT ${currentBeatIndex + 1} OF ${repsCount}` : "CONTINUOUS PACE"}</span>
               <span
                 style={{
                   fontSize: "22px",

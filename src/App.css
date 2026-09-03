@@ -40,12 +40,12 @@
 }
 
 .settings h2 {
-  font-size: 1.1rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: #7c7c9a;
-  margin: 0;
+  color: #a5a5c0;
+  margin: 0 0 0.5rem 0;
 }
 
 /* ─── Workout Type Grid ───────────────────────────────────── */
@@ -95,15 +95,15 @@
 
 /* ─── Section labels ────────────────────────────────────────── */
 .section-label {
-  font-size: 0.75rem;
+  font-size: 0.9rem;
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: #606078;
-  margin-bottom: 0.5rem;
+  color: #8c8ca1;
+  margin-bottom: 0.6rem;
 }
 
-/* ─── BPM Controls ────────────────────────────────────────── */
+/* ─── BPM Controls & Sliders ────────────────────────────────────────── */
 .bpm-section {
   display: flex;
   flex-direction: column;
@@ -136,11 +136,11 @@
   width: 100%;
   -webkit-appearance: none;
   appearance: none;
-  height: 4px;
-  border-radius: 2px;
+  height: 6px;
+  border-radius: 3px;
   background: linear-gradient(
     to right,
-    #4f46e5 var(--pct, 50%),
+    #10b981 var(--pct, 50%),
     #2a2a38 var(--pct, 50%)
   );
   outline: none;
@@ -150,57 +150,154 @@
 .bpm-input::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
-  background: #4f46e5;
-  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.3);
+  background: #10b981;
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.4);
   cursor: pointer;
-  transition: box-shadow 0.15s;
+  transition: box-shadow 0.15s, transform 0.1s;
 }
 
 .bpm-input::-webkit-slider-thumb:hover {
-  box-shadow: 0 0 0 5px rgba(79, 70, 229, 0.4);
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.6);
+  transform: scale(1.1);
 }
 
 .bpm-input::-moz-range-thumb {
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   border: none;
   border-radius: 50%;
-  background: #4f46e5;
+  background: #10b981;
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.4);
   cursor: pointer;
 }
 
-/* ─── Option Toggles (cadence / variant) ─────────────────── */
-.toggle-group {
-  display: flex;
-  gap: 0.4rem;
+/* ─── Custom Select UI ─────────────────────────────────────── */
+.custom-select-container {
+  position: relative;
+  width: 100%;
+  outline: none;
 }
 
-.toggle-btn {
-  flex: 1;
-  padding: 0.5rem 0.25rem;
+.custom-select-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: #181820;
   border: 1px solid #2a2a35;
-  border-radius: 6px;
-  background: #18181f;
-  color: #9090a8;
-  font-size: 0.78rem;
+  border-radius: 10px;
+  color: #f0f0f2;
+  font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.15s, color 0.15s, border-color 0.15s;
-  text-align: center;
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
 
-.toggle-btn.active {
-  background: #1e1b4b;
-  color: #a5b4fc;
-  border-color: #4f46e5;
+.custom-select-container:focus-within .custom-select-trigger,
+.custom-select-trigger:hover {
+  border-color: #10b981;
+  box-shadow: 0 0 0 1px #10b981;
 }
 
-.toggle-btn:hover:not(.active) {
-  background: #22222e;
-  color: #d0d0e8;
+.custom-select-icon {
+  width: 18px;
+  height: 18px;
+  color: #606078;
+  transition: transform 0.2s ease;
+}
+.custom-select-icon.open {
+  transform: rotate(180deg);
+  color: #10b981;
+}
+
+.custom-select-dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  width: 100%;
+  background: #1e1e28;
+  border: 1px solid #2a2a35;
+  border-radius: 10px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+  z-index: 50;
+  max-height: 220px;
+  overflow-y: auto;
+  animation: slideDown 0.15s ease-out;
+}
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.custom-select-option {
+  padding: 10px 14px;
+  color: #a5a5c0;
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.1s, color 0.1s;
+}
+
+.custom-select-option:hover {
+  background: #2a2a38;
+  color: #fff;
+}
+
+.custom-select-option.selected {
+  color: #10b981;
+  background: rgba(16, 185, 129, 0.1);
+  font-weight: 700;
+}
+
+/* ─── Custom Toggle Switch ─────────────────────────────────── */
+.toggle-switch-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+}
+
+.toggle-switch-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #8c8ca1;
+  user-select: none;
+}
+
+.toggle-switch {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  background: #2a2a35;
+  border-radius: 12px;
+  transition: background 0.2s;
+}
+
+.toggle-switch.active {
+  background: #10b981;
+}
+
+.toggle-switch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 20px;
+  height: 20px;
+  background: #fff;
+  border-radius: 50%;
+  transition: transform 0.2s cubic-bezier(0.4, 0.0, 0.2, 1);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+.toggle-switch.active::after {
+  transform: translateX(20px);
 }
 
 /* ─── Player Area ─────────────────────────────────────────── */
@@ -208,8 +305,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0.75rem;
+  padding: 1.5rem;
   background: #0a0a0c;
+  height: 100dvh;
 }
 
 @media (max-width: 900px) {
@@ -222,15 +320,13 @@
 }
 
 .player-wrap {
-  height: 90vh;
+  height: 100%;
   aspect-ratio: 9 / 16;
-  max-height: 100%;
 }
 
 @media (max-width: 900px) {
   .player-wrap {
     height: 100%;
-    max-height: 100%;
     aspect-ratio: 9 / 16;
   }
 }

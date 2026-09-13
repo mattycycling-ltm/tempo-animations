@@ -36,15 +36,14 @@ export function HomeView({ onNavigate }: HomeViewProps) {
           </button>
         </div>
 
-        {/* ── Beat Dots Visualizer ── */}
-        <div className="beat-dots-visualizer">
-          <div className="beat-dots-row">
-            <span className="beat-dot d1"></span>
-            <span className="beat-dot d2"></span>
-            <span className="beat-dot d3"></span>
-            <span className="beat-dot d4"></span>
+        {/* ── BPM Ring ── */}
+        <div className="bpm-ring-wrapper mt-10">
+          <div className="bpm-ring-ripple" />
+          <div className="bpm-ring">
+            <span className="bpm-ring-number">90</span>
+            <span className="bpm-ring-unit">BPM</span>
           </div>
-          <p className="beat-dots-label">90 BPM · Standard training tempo · 1.5 beats per second</p>
+          <p className="bpm-ring-label">Standard training tempo · 1.5 beats per second</p>
         </div>
       </section>
 

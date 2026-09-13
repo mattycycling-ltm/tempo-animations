@@ -3,6 +3,7 @@ import type { PageView } from '../components/Navbar';
 import { EXPERTS_DATA, WORKOUTS_DATA, type ExpertData } from '../data/mockData';
 import { ExpertCard } from '../components/ExpertCard';
 import { CertificationBadge } from '../components/Badges';
+import { BookingModal } from '../components/BookingModal';
 
 interface ExpertsViewProps {
   onNavigate: (page: PageView, params?: Record<string, string>) => void;
@@ -10,6 +11,7 @@ interface ExpertsViewProps {
 
 export function ExpertsView({ onNavigate }: ExpertsViewProps) {
   const [selectedExpert, setSelectedExpert] = useState<ExpertData | null>(null);
+  const [bookingExpert, setBookingExpert] = useState<ExpertData | null>(null);
 
   const expertWorkouts = selectedExpert
     ? WORKOUTS_DATA.filter((w) => selectedExpert.certifiedWorkoutIds.includes(w.id))
@@ -35,6 +37,7 @@ export function ExpertsView({ onNavigate }: ExpertsViewProps) {
               key={expert.id}
               expert={expert}
               onSelectExpert={() => setSelectedExpert(expert)}
+              onBook={() => setBookingExpert(expert)}
             />
           ))}
         </div>
@@ -85,10 +88,29 @@ export function ExpertsView({ onNavigate }: ExpertsViewProps) {
                   </div>
                 ))}
               </div>
+
+              <div className="mt-8 pt-6" style={{ borderTop: '1px solid var(--apple-border)' }}>
+                <button
+                  className="btn-apple-pill-primary w-full"
+                  onClick={() => {
+                    const expert = selectedExpert;
+                    setSelectedExpert(null);
+                    setBookingExpert(expert);
+                  }}
+                >
+                  Book a Session with {selectedExpert.name.split(' ')[0]}
+                </button>
+              </div>
             </div>
           </div>
         </div>
       )}
+
+      <BookingModal
+        expert={bookingExpert}
+        open={bookingExpert !== null}
+        onClose={() => setBookingExpert(null)}
+      />
     </div>
   );
 }

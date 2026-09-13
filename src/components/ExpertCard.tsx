@@ -4,9 +4,10 @@ import { CertificationBadge } from './Badges';
 interface ExpertCardProps {
   expert: ExpertData;
   onSelectExpert?: (expertId: string) => void;
+  onBook?: () => void;
 }
 
-export function ExpertCard({ expert, onSelectExpert }: ExpertCardProps) {
+export function ExpertCard({ expert, onSelectExpert, onBook }: ExpertCardProps) {
   return (
     <div className="apple-expert-card">
       <div className="expert-header-row">
@@ -37,6 +38,14 @@ export function ExpertCard({ expert, onSelectExpert }: ExpertCardProps) {
           </button>
         )}
       </div>
+      {onBook && (
+        <button
+          className="btn-apple-pill-primary btn-sm w-full mt-3"
+          onClick={e => { e.stopPropagation(); onBook(); }}
+        >
+          Book a Session
+        </button>
+      )}
     </div>
   );
 }

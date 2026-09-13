@@ -49,6 +49,7 @@ export function FollowAlongView({
   const burpeeVariant: BurpeeVariant = currentExercise.burpeeVariant || 'FULL';
   const [isPlaying, setIsPlaying] = useState(true);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const [showCheckModal, setShowCheckModal] = useState(false);
 
   const playerRef = useRef<import('@remotion/player').PlayerRef>(null);
 
@@ -107,6 +108,11 @@ export function FollowAlongView({
   };
 
   const handleNextStep = () => {
+    setShowCheckModal(true);
+  };
+
+  const handleConfirmNext = () => {
+    setShowCheckModal(false);
     setUserBpmOverride(null);
     if (currentStepIndex < exercises.length - 1) {
       setCurrentStepIndex((prev) => prev + 1);
@@ -161,6 +167,31 @@ export function FollowAlongView({
           <span className="timer-val">{formatTimer(elapsedSeconds)}</span>
         </div>
       </div>
+
+      {/* Roadmap Progress Bar */}
+      {exercises.length > 1 && (
+        <div className="workout-roadmap-bar">
+          {exercises.map((ex, i) => (
+            <div key={i} className="roadmap-step">
+              <div className={`roadmap-node ${i < currentStepIndex ? 'done' : i === currentStepIndex ? 'active' : ''}`}>
+                {i < currentStepIndex ? (
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                ) : (
+                  <span>{i + 1}</span>
+                )}
+                <span className="roadmap-node-label">
+                  {ex.name.split(' ').slice(-1)[0]}
+                </span>
+              </div>
+              {i < exercises.length - 1 && (
+                <div className={`roadmap-connector ${i < currentStepIndex ? 'done' : ''}`} />
+              )}
+            </div>
+          ))}
+        </div>
+      )}
 
       {/* Main Studio Viewport */}
       <div className="follow-main-container">
@@ -260,6 +291,41 @@ export function FollowAlongView({
           </div>
         </div>
       </div>
+      {/* Completion Check Modal */}
+      {showCheckModal && (
+        <div className="completion-check-backdrop">
+          <div className="completion-check-card">
+            <div className="completion-check-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            </div>
+            <h3 className="completion-check-title">
+              {currentStepIndex < exercises.length - 1
+                ? `${currentExercise.name} done?`
+                : 'Ready to finish the session?'}
+            </h3>
+            {currentExercise.reps && (
+              <p className="completion-check-target">
+                Target: {currentExercise.reps} reps · {bpm} BPM
+              </p>
+            )}
+            {currentExercise.durationSeconds && (
+              <p className="completion-check-target">
+                Duration: {Math.round(currentExercise.durationSeconds / 60)} min · {bpm} BPM
+              </p>
+            )}
+            <div className="completion-check-actions">
+              <button className="btn-apple-pill-primary w-full" onClick={handleConfirmNext}>
+                {currentStepIndex < exercises.length - 1 ? '✓ Done — Next Exercise' : '✓ Complete Session'}
+              </button>
+              <button className="btn-apple-pill-secondary w-full" onClick={() => setShowCheckModal(false)}>
+                ↺ Try Again
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

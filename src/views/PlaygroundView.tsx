@@ -17,15 +17,15 @@ import {
 const FPS = 60;
 const REPS_TO_SHOW = 4;
 
-const EXERCISES: { id: WorkoutType; label: string; defaultBpm: number; beatsPerRep: number }[] = [
-  { id: 'pushups',  label: 'Push-ups',  defaultBpm: 120, beatsPerRep: 4 },
-  { id: 'pullups',  label: 'Pull-ups',  defaultBpm: 90,  beatsPerRep: 4 },
-  { id: 'abs',      label: 'Abs',       defaultBpm: 85,  beatsPerRep: 4 },
-  { id: 'dips',     label: 'Dips',      defaultBpm: 70,  beatsPerRep: 2 },
-  { id: 'burpees',  label: 'Burpees',   defaultBpm: 90,  beatsPerRep: 8 },
-  { id: 'running',  label: 'Running',   defaultBpm: 130, beatsPerRep: 1 },
-  { id: 'walking',  label: 'Walking',   defaultBpm: 95,  beatsPerRep: 1 },
-  { id: 'jumprope', label: 'Jump Rope', defaultBpm: 130, beatsPerRep: 1 },
+const EXERCISES: { id: WorkoutType; label: string; defaultBpm: number; minBpm: number; maxBpm: number; beatsPerRep: number }[] = [
+  { id: 'pushups',  label: 'Push-ups',  defaultBpm: 120, minBpm: 50, maxBpm: 160, beatsPerRep: 4 },
+  { id: 'pullups',  label: 'Pull-ups',  defaultBpm: 90,  minBpm: 40, maxBpm: 130, beatsPerRep: 4 },
+  { id: 'abs',      label: 'Abs',       defaultBpm: 85,  minBpm: 40, maxBpm: 120, beatsPerRep: 4 },
+  { id: 'dips',     label: 'Dips',      defaultBpm: 70,  minBpm: 40, maxBpm: 100, beatsPerRep: 2 },
+  { id: 'burpees',  label: 'Burpees',   defaultBpm: 90,  minBpm: 50, maxBpm: 140, beatsPerRep: 8 },
+  { id: 'running',  label: 'Running',   defaultBpm: 130, minBpm: 60, maxBpm: 200, beatsPerRep: 1 },
+  { id: 'walking',  label: 'Walking',   defaultBpm: 95,  minBpm: 50, maxBpm: 140, beatsPerRep: 1 },
+  { id: 'jumprope', label: 'Jump Rope', defaultBpm: 130, minBpm: 80, maxBpm: 200, beatsPerRep: 1 },
 ];
 
 const ExerciseIcons: Record<WorkoutType, React.ReactElement> = {
@@ -158,10 +158,19 @@ export function PlaygroundView({ onNavigate: _onNavigate }: PlaygroundViewProps)
     fps: FPS,
   });
 
+  const handleExerciseChange = (newType: WorkoutType) => {
+    setWorkoutType(newType);
+    const ex = EXERCISES.find(e => e.id === newType)!;
+    setBpmState(prev => ({
+      ...prev,
+      [newType]: Math.min(ex.maxBpm, Math.max(ex.minBpm, prev[newType])),
+    }));
+  };
+
   const handleBpmChange = (newBpm: number) =>
     setBpmState(prev => ({ ...prev, [workoutType]: newBpm }));
 
-  const sliderPct = `${((currentBpm - 50) / 150) * 100}%`;
+  const sliderPct = `${((currentBpm - currentExercise.minBpm) / (currentExercise.maxBpm - currentExercise.minBpm)) * 100}%`;
 
   const renderAnimation = () => {
     switch (workoutType) {
@@ -202,7 +211,7 @@ export function PlaygroundView({ onNavigate: _onNavigate }: PlaygroundViewProps)
           <button
             key={ex.id}
             className={`playground-icon-card ${workoutType === ex.id ? 'active' : ''}`}
-            onClick={() => setWorkoutType(ex.id)}
+            onClick={() => handleExerciseChange(ex.id)}
           >
             <div className="playground-icon-svg">{ExerciseIcons[ex.id]}</div>
             <span className="playground-icon-label">{ex.label}</span>
@@ -231,6 +240,20 @@ export function PlaygroundView({ onNavigate: _onNavigate }: PlaygroundViewProps)
 
         {/* Controls sidebar */}
         <div className="playground-controls">
+          {/* Exercise dropdown */}
+          <div className="playground-control-group">
+            <span className="playground-section-label">Exercise</span>
+            <select
+              className="playground-exercise-select"
+              value={workoutType}
+              onChange={e => handleExerciseChange(e.target.value as WorkoutType)}
+            >
+              {EXERCISES.map(ex => (
+                <option key={ex.id} value={ex.id}>{ex.label}</option>
+              ))}
+            </select>
+          </div>
+
           {/* BPM */}
           <div className="playground-control-group">
             <span className="playground-section-label">Tempo</span>
@@ -240,16 +263,16 @@ export function PlaygroundView({ onNavigate: _onNavigate }: PlaygroundViewProps)
             </div>
             <input
               type="range"
-              min={50}
-              max={200}
+              min={currentExercise.minBpm}
+              max={currentExercise.maxBpm}
               value={currentBpm}
               onChange={e => handleBpmChange(Number(e.target.value))}
               className="playground-bpm-slider"
               style={{ '--pct': sliderPct } as React.CSSProperties}
             />
             <div className="playground-slider-range-labels">
-              <span>50</span>
-              <span>200</span>
+              <span>{currentExercise.minBpm}</span>
+              <span>{currentExercise.maxBpm}</span>
             </div>
           </div>
 

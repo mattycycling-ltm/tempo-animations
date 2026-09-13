@@ -7,6 +7,7 @@ export type PageView =
   | 'workout-detail'
   | 'follow-along'
   | 'experts'
+  | 'playground'
   | 'mybeatspeed'
   | 'completion';
 
@@ -23,6 +24,7 @@ export function Navbar({ currentPage, onNavigate }: NavbarProps) {
     { id: 'learn', label: 'Science & Tempo' },
     { id: 'workouts', label: 'Workouts' },
     { id: 'experts', label: 'ITC Experts' },
+    { id: 'playground', label: 'Playground' },
     { id: 'mybeatspeed', label: 'MyBeatSpeed', badge: 'Soon' },
   ];
 

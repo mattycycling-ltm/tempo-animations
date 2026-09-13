@@ -11,6 +11,7 @@ import { WorkoutDetailView } from './views/WorkoutDetailView';
 import { FollowAlongView } from './views/FollowAlongView';
 import { WorkoutCompletionView } from './views/WorkoutCompletionView';
 import { ExpertsView } from './views/ExpertsView';
+import { PlaygroundView } from './views/PlaygroundView';
 import { MyBeatSpeedView } from './views/MyBeatSpeedView';
 
 import type { WorkoutType } from './types';
@@ -78,6 +79,8 @@ function App() {
         );
       case 'experts':
         return <ExpertsView onNavigate={handleNavigate} />;
+      case 'playground':
+        return <PlaygroundView onNavigate={handleNavigate} />;
       case 'mybeatspeed':
         return <MyBeatSpeedView onNavigate={handleNavigate} />;
       case 'home':

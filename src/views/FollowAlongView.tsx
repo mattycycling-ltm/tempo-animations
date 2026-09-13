@@ -1,9 +1,11 @@
 import { useState, useRef, useEffect, useMemo } from 'react';
 import type { PageView } from '../components/Navbar';
 import type { WorkoutType, BurpeeVariant } from '../types';
+import type { ExpertData } from '../data/mockData';
 import { Player } from '@remotion/player';
 import { useMetronome } from '../useMetronome';
-import { WORKOUTS_DATA } from '../data/mockData';
+import { WORKOUTS_DATA, EXPERTS_DATA } from '../data/mockData';
+import { BookingModal } from '../components/BookingModal';
 import {
   PushupAnimation,
   PullupAnimation,
@@ -32,6 +34,9 @@ export function FollowAlongView({
   onNavigate,
 }: FollowAlongViewProps) {
   const workoutData = WORKOUTS_DATA.find((w) => w.id === workoutIdParam);
+  const sessionExpert = workoutData?.expertId
+    ? EXPERTS_DATA.find(e => e.id === workoutData.expertId) ?? null
+    : null;
   const exercises = workoutData?.exercises || [
     { name: 'Calibrated Rhythm Session', workoutType: workoutTypeParam, bpm: bpmParam, reps: 10 },
   ];
@@ -50,6 +55,7 @@ export function FollowAlongView({
   const [isPlaying, setIsPlaying] = useState(true);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [showCheckModal, setShowCheckModal] = useState(false);
+  const [bookingExpert, setBookingExpert] = useState<ExpertData | null>(null);
 
   const playerRef = useRef<import('@remotion/player').PlayerRef>(null);
 
@@ -216,6 +222,33 @@ export function FollowAlongView({
 
         {/* Right Session Control Dock */}
         <div className="follow-sidebar">
+          {/* Expert Trainer Card — only for branded workouts */}
+          {sessionExpert && (
+            <div className="sidebar-card">
+              <span className="control-label">YOUR TRAINER</span>
+              <div className="expert-session-profile">
+                <img
+                  src={sessionExpert.avatarUrl}
+                  alt={sessionExpert.name}
+                  className="expert-session-avatar"
+                />
+                <div>
+                  <p className="expert-session-name">{sessionExpert.name}</p>
+                  <p className="expert-session-cert">{sessionExpert.certification}</p>
+                </div>
+              </div>
+              <blockquote className="expert-session-quote">
+                "{sessionExpert.philosophy.slice(0, 90)}…"
+              </blockquote>
+              <button
+                className="btn-apple-pill-secondary btn-sm w-full mt-3"
+                onClick={() => setBookingExpert(sessionExpert)}
+              >
+                Book a Session
+              </button>
+            </div>
+          )}
+
           {/* BPM Card */}
           <div className="sidebar-card bpm-control-card">
             <div className="flex justify-between items-center mb-1">
@@ -353,6 +386,12 @@ export function FollowAlongView({
           </div>
         </div>
       )}
+
+      <BookingModal
+        expert={bookingExpert}
+        open={bookingExpert !== null}
+        onClose={() => setBookingExpert(null)}
+      />
     </div>
   );
 }

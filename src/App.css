@@ -2602,7 +2602,8 @@ body {
 }
 
 /* ─── Playground Exercise Dropdown ─────────────────────────── */
-.playground-exercise-select {
+.playground-exercise-select,
+.playground-bpm-select {
   -webkit-appearance: none;
   appearance: none;
   background: var(--apple-card);
@@ -2620,12 +2621,14 @@ body {
   transition: border-color 0.15s;
 }
 
-.playground-exercise-select:focus {
+.playground-exercise-select:focus,
+.playground-bpm-select:focus {
   outline: none;
   border-color: var(--apple-accent);
 }
 
-.playground-exercise-select option {
+.playground-exercise-select option,
+.playground-bpm-select option {
   background: #1a1a1e;
   color: var(--apple-text-primary);
 }

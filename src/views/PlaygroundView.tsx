@@ -28,15 +28,23 @@ const FPS = 60;
 const REPS_TO_SHOW = 4;
 
 const EXERCISES: { id: WorkoutType; label: string; defaultBpm: number; minBpm: number; maxBpm: number; beatsPerRep: number }[] = [
-  { id: 'pushups',  label: 'Push-ups',  defaultBpm: 120, minBpm: 50, maxBpm: 160, beatsPerRep: 4 },
-  { id: 'pullups',  label: 'Pull-ups',  defaultBpm: 90,  minBpm: 40, maxBpm: 130, beatsPerRep: 4 },
-  { id: 'abs',      label: 'Abs',       defaultBpm: 85,  minBpm: 40, maxBpm: 120, beatsPerRep: 4 },
-  { id: 'dips',     label: 'Dips',      defaultBpm: 70,  minBpm: 40, maxBpm: 100, beatsPerRep: 2 },
-  { id: 'burpees',  label: 'Burpees',   defaultBpm: 90,  minBpm: 50, maxBpm: 140, beatsPerRep: 8 },
-  { id: 'running',  label: 'Running',   defaultBpm: 130, minBpm: 60, maxBpm: 200, beatsPerRep: 1 },
-  { id: 'walking',  label: 'Walking',   defaultBpm: 95,  minBpm: 50, maxBpm: 140, beatsPerRep: 1 },
-  { id: 'jumprope', label: 'Jump Rope', defaultBpm: 130, minBpm: 80, maxBpm: 200, beatsPerRep: 1 },
+  { id: 'pushups',  label: 'Push-ups',  defaultBpm: 120, minBpm: 70, maxBpm: 145, beatsPerRep: 4 },
+  { id: 'pullups',  label: 'Pull-ups',  defaultBpm: 90,  minBpm: 70, maxBpm: 145, beatsPerRep: 4 },
+  { id: 'abs',      label: 'Abs',       defaultBpm: 85,  minBpm: 71, maxBpm: 103, beatsPerRep: 4 },
+  { id: 'dips',     label: 'Dips',      defaultBpm: 90,  minBpm: 70, maxBpm: 145, beatsPerRep: 2 },
+  { id: 'burpees',  label: 'Burpees',   defaultBpm: 90,  minBpm: 70, maxBpm: 145, beatsPerRep: 8 },
+  { id: 'running',  label: 'Running',   defaultBpm: 130, minBpm: 70, maxBpm: 145, beatsPerRep: 1 },
+  { id: 'walking',  label: 'Walking',   defaultBpm: 90,  minBpm: 70, maxBpm: 98,  beatsPerRep: 1 },
+  { id: 'jumprope', label: 'Jump Rope', defaultBpm: 100, minBpm: 70, maxBpm: 107, beatsPerRep: 1 },
 ];
+
+// Build discrete BPM options for the dropdown: min → max in steps of 2, always including max.
+function buildBpmOptions(min: number, max: number): number[] {
+  const opts: number[] = [];
+  for (let b = min; b <= max; b += 2) opts.push(b);
+  if (opts[opts.length - 1] !== max) opts.push(max);
+  return opts;
+}
 
 const ICON_SIZE = 26;
 const ICON_STROKE = 1.75;
@@ -101,6 +109,12 @@ export function PlaygroundView({ onNavigate: _onNavigate }: PlaygroundViewProps)
     setBpmState(prev => ({ ...prev, [workoutType]: newBpm }));
 
   const sliderPct = `${((currentBpm - currentExercise.minBpm) / (currentExercise.maxBpm - currentExercise.minBpm)) * 100}%`;
+  const bpmOptions = buildBpmOptions(currentExercise.minBpm, currentExercise.maxBpm);
+  // Dropdown snaps to the nearest defined option so slider values in between still show a selection.
+  const nearestBpmOption = bpmOptions.reduce(
+    (best, opt) => (Math.abs(opt - currentBpm) < Math.abs(best - currentBpm) ? opt : best),
+    bpmOptions[0]
+  );
 
   const renderAnimation = () => {
     switch (workoutType) {
@@ -191,6 +205,19 @@ export function PlaygroundView({ onNavigate: _onNavigate }: PlaygroundViewProps)
               <span className="playground-bpm-number">{currentBpm}</span>
               <span className="playground-bpm-unit">BPM</span>
             </div>
+
+            {/* Set-speed dropdown */}
+            <select
+              className="playground-bpm-select"
+              value={nearestBpmOption}
+              onChange={e => handleBpmChange(Number(e.target.value))}
+            >
+              {bpmOptions.map(opt => (
+                <option key={opt} value={opt}>{opt} BPM</option>
+              ))}
+            </select>
+
+            {/* Fine-tune slider */}
             <input
               type="range"
               min={currentExercise.minBpm}

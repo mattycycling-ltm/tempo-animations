@@ -16,6 +16,12 @@ export function LearnView({ onNavigate }: LearnViewProps) {
   const [demoWorkout, setDemoWorkout] = useState<'pushups' | 'running' | 'jumprope' | 'abs'>('pushups');
   const [demoBpm, setDemoBpm] = useState<number>(90);
 
+  const demoBeatsPerRep = demoWorkout === 'running' || demoWorkout === 'jumprope' ? 1 : 4;
+  const durationInFrames = useMemo(() => {
+    const framesPerBeat = 60 * (60 / demoBpm);
+    return Math.round(framesPerBeat * demoBeatsPerRep * 4);
+  }, [demoBpm, demoBeatsPerRep]);
+
   const paceLabel = useMemo(() => {
     if (demoBpm <= 80) return 'Slow & controlled pace — great for strength and focus';
     if (demoBpm <= 100) return 'Moderate pace — comfortable and steady for most workouts';
@@ -57,7 +63,7 @@ export function LearnView({ onNavigate }: LearnViewProps) {
               <Player
                 key={`${demoWorkout}-${demoBpm}`}
                 component={renderDemoAnimation}
-                durationInFrames={120}
+                durationInFrames={durationInFrames}
                 compositionWidth={1080}
                 compositionHeight={1920}
                 fps={60}

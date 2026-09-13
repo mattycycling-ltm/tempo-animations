@@ -46,7 +46,7 @@ export function FollowAlongView({
   const [tickEnabled, setTickEnabled] = useState(true);
   const [pushupBeats] = useState<2 | 4>(4);
   const [runningBeats] = useState<1 | 2>(1);
-  const [burpeeVariant] = useState<BurpeeVariant>(currentExercise.burpeeVariant || 'FULL');
+  const burpeeVariant: BurpeeVariant = currentExercise.burpeeVariant || 'FULL';
   const [isPlaying, setIsPlaying] = useState(true);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
 

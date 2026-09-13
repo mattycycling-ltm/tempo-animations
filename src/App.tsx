@@ -63,7 +63,7 @@ function App() {
           <FollowAlongView
             workoutTypeParam={(params.workout as WorkoutType) || 'pushups'}
             bpmParam={params.bpm ? Number(params.bpm) : 80}
-            workoutIdParam={params.id}
+            workoutIdParam={params.id || params.workoutId}
             onNavigate={handleNavigate}
           />
         );

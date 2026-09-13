@@ -26,7 +26,6 @@ export const AiWorkoutBlock: React.FC<{
       return (
         <div
           style={{
-            width: "100%",
             height: "180px",
             borderRadius: "32px",
             backgroundColor: "rgba(255, 255, 255, 0.05)",

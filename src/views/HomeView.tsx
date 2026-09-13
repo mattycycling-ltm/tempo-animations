@@ -1,0 +1,152 @@
+import type { PageView } from '../components/Navbar';
+import { WORKOUTS_DATA } from '../data/mockData';
+import { CertificationBadge } from '../components/Badges';
+
+interface HomeViewProps {
+  onNavigate: (page: PageView, params?: Record<string, string>) => void;
+}
+
+export function HomeView({ onNavigate }: HomeViewProps) {
+  const featuredWorkout = WORKOUTS_DATA[0];
+
+  return (
+    <div className="page-view home-view">
+      {/* ── Clean Hero ── */}
+      <section className="apple-hero-section text-center">
+        <span className="apple-eyebrow">BeatSpeed Training</span>
+        <h1 className="apple-hero-headline">Train to the beat.</h1>
+        <p className="apple-hero-sub max-w-xl mx-auto">
+          Instead of just listening to music while you exercise, the beat guides the speed of your movement.
+          Find your rhythm and follow along.
+        </p>
+
+        <div className="apple-hero-cta-row mt-8">
+          <button className="btn-apple-pill-primary" onClick={() => onNavigate('workouts')}>
+            Start a Workout
+          </button>
+          <button className="btn-apple-pill-secondary" onClick={() => onNavigate('learn')}>
+            See How It Works
+          </button>
+        </div>
+
+        {/* ── Beat Dots Visualizer ── */}
+        <div className="beat-dots-visualizer">
+          <div className="beat-dots-row">
+            <span className="beat-dot d1"></span>
+            <span className="beat-dot d2"></span>
+            <span className="beat-dot d3"></span>
+            <span className="beat-dot d4"></span>
+          </div>
+          <p className="beat-dots-label">90 BPM · Standard training tempo · 1.5 beats per second</p>
+        </div>
+      </section>
+
+      {/* ── 3 Steps ── */}
+      <section className="section-container mt-16">
+        <div className="section-header text-center">
+          <span className="apple-eyebrow">Simple Process</span>
+          <h2 className="section-headline">How It Works</h2>
+        </div>
+
+        <div className="simple-tips-grid">
+          <div className="simple-tip-card">
+            <span className="tip-num">1</span>
+            <h3 className="tip-title">Pick a workout</h3>
+            <p className="tip-desc">
+              Choose from full body, cardio, or strength sessions designed for beginners to advanced athletes.
+            </p>
+          </div>
+
+          <div className="simple-tip-card">
+            <span className="tip-num">2</span>
+            <h3 className="tip-title">Set your speed</h3>
+            <p className="tip-desc">
+              Each workout starts at a recommended BPM. Adjust it up or down anytime to match your fitness level.
+            </p>
+          </div>
+
+          <div className="simple-tip-card">
+            <span className="tip-num">3</span>
+            <h3 className="tip-title">Follow the beat</h3>
+            <p className="tip-desc">
+              Watch the animated guide and listen to the audio metronome to keep your reps smooth and consistent.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Featured Workout ── */}
+      <section className="section-container mt-16">
+        <div className="section-header">
+          <span className="apple-eyebrow">Featured Workout</span>
+          <h2 className="section-headline">Ready to try?</h2>
+        </div>
+
+        <div className="spotlight-workout-card">
+          <div className="spotlight-left">
+            <div className="spotlight-meta">
+              <span className="meta-pill">{featuredWorkout.duration} MIN</span>
+              <span className="meta-pill level-pill">{featuredWorkout.level}</span>
+              <CertificationBadge />
+            </div>
+
+            <h3 className="spotlight-title">{featuredWorkout.title}</h3>
+            <p className="spotlight-desc">{featuredWorkout.description}</p>
+
+            <div className="spotlight-exercises-preview">
+              <span className="preview-label">EXERCISES INCLUDED:</span>
+              <div className="preview-chips">
+                {featuredWorkout.exercises.map((ex, i) => (
+                  <span key={i} className="preview-chip">{ex.name}</span>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="spotlight-right">
+            <div className="spotlight-bpm-badge">
+              <span className="spotlight-bpm-number">{featuredWorkout.recommendedBpm}</span>
+              <span className="spotlight-bpm-unit">BPM</span>
+              <span className="spotlight-bpm-label">RECOMMENDED TEMPO</span>
+            </div>
+
+            <div className="spotlight-actions">
+              <button
+                className="btn-apple-pill-primary w-full"
+                onClick={() =>
+                  onNavigate('follow-along', {
+                    workout: featuredWorkout.workoutType,
+                    bpm: String(featuredWorkout.recommendedBpm),
+                    workoutId: featuredWorkout.id,
+                  })
+                }
+              >
+                Start Workout
+              </button>
+              <button
+                className="btn-apple-pill-secondary w-full"
+                onClick={() => onNavigate('workout-detail', { id: featuredWorkout.id })}
+              >
+                View Details
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Simple Trainer Note ── */}
+      <section className="section-container mt-16 mb-8 text-center">
+        <div className="simple-trust-box max-w-xl mx-auto">
+          <CertificationBadge />
+          <h3 className="text-lg font-bold text-white mt-3">Designed with Certified Trainers</h3>
+          <p className="text-sm text-slate-400 mt-2 leading-relaxed">
+            Every workout is reviewed by certified ITC fitness professionals to make sure movement paces are safe, effective, and sustainable.
+          </p>
+          <button className="btn-apple-pill-secondary btn-sm mt-4" onClick={() => onNavigate('experts')}>
+            Meet the Trainers →
+          </button>
+        </div>
+      </section>
+    </div>
+  );
+}

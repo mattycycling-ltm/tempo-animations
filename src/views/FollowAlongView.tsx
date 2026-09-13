@@ -1,0 +1,265 @@
+import { useState, useRef, useEffect, useMemo } from 'react';
+import type { PageView } from '../components/Navbar';
+import type { WorkoutType, BurpeeVariant } from '../types';
+import { Player } from '@remotion/player';
+import { useMetronome } from '../useMetronome';
+import { WORKOUTS_DATA } from '../data/mockData';
+import {
+  PushupAnimation,
+  PullupAnimation,
+  SitupAnimation,
+  DipsAnimation,
+  BurpeeAnimation,
+  RunningAnimation,
+  WalkingAnimation,
+  JumpropeAnimation,
+} from '../AnimationPreview';
+
+const FPS = 60;
+const REPS_TO_SHOW = 4;
+
+interface FollowAlongViewProps {
+  workoutTypeParam?: WorkoutType;
+  bpmParam?: number;
+  workoutIdParam?: string;
+  onNavigate: (page: PageView, params?: Record<string, string>) => void;
+}
+
+export function FollowAlongView({
+  workoutTypeParam = 'pushups',
+  bpmParam = 80,
+  workoutIdParam,
+  onNavigate,
+}: FollowAlongViewProps) {
+  const workoutData = WORKOUTS_DATA.find((w) => w.id === workoutIdParam);
+  const exercises = workoutData?.exercises || [
+    { name: 'Calibrated Rhythm Session', workoutType: workoutTypeParam, bpm: bpmParam, reps: 10 },
+  ];
+
+  const [currentStepIndex, setCurrentStepIndex] = useState(0);
+  const currentExercise = exercises[currentStepIndex] || exercises[0];
+
+  const workoutType = currentExercise.workoutType || workoutTypeParam;
+  const [userBpmOverride, setUserBpmOverride] = useState<number | null>(null);
+  const bpm = userBpmOverride !== null ? userBpmOverride : (currentExercise.bpm || bpmParam);
+
+  const [tickEnabled, setTickEnabled] = useState(true);
+  const [pushupBeats] = useState<2 | 4>(4);
+  const [runningBeats] = useState<1 | 2>(1);
+  const [burpeeVariant] = useState<BurpeeVariant>(currentExercise.burpeeVariant || 'FULL');
+  const [isPlaying, setIsPlaying] = useState(true);
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
+
+  const playerRef = useRef<import('@remotion/player').PlayerRef>(null);
+
+  // Workout timer
+  useEffect(() => {
+    if (!isPlaying) return;
+    const timer = setInterval(() => {
+      setElapsedSeconds((prev) => prev + 1);
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [isPlaying]);
+
+  const effectiveBeatsPerRep =
+    workoutType === 'pushups' ? pushupBeats : workoutType === 'running' ? runningBeats : 4;
+
+  useMetronome({
+    bpm,
+    enabled: isPlaying && tickEnabled,
+    beatsPerRep: effectiveBeatsPerRep,
+    playerRef,
+    fps: FPS,
+  });
+
+  const durationInFrames = useMemo(() => {
+    const framesPerBeat = FPS * (60 / bpm);
+    return Math.round(framesPerBeat * effectiveBeatsPerRep * REPS_TO_SHOW);
+  }, [bpm, effectiveBeatsPerRep]);
+
+  const renderAnimation = () => {
+    switch (workoutType) {
+      case 'pullups':
+        return <PullupAnimation bpm={bpm} />;
+      case 'abs':
+        return <SitupAnimation bpm={bpm} />;
+      case 'dips':
+        return <DipsAnimation bpm={bpm} />;
+      case 'burpees':
+        return (
+          <BurpeeAnimation
+            bpm={bpm}
+            variant={burpeeVariant}
+            title={`${burpeeVariant} BURPEES`}
+            intensity={bpm <= 80 ? 'LOW' : bpm <= 110 ? 'MID' : 'HIGH'}
+          />
+        );
+      case 'running':
+        return <RunningAnimation bpm={bpm} beatsPerRep={runningBeats} />;
+      case 'walking':
+        return <WalkingAnimation bpm={bpm} />;
+      case 'jumprope':
+        return <JumpropeAnimation bpm={bpm} />;
+      case 'pushups':
+      default:
+        return <PushupAnimation bpm={bpm} beatsPerRep={pushupBeats} />;
+    }
+  };
+
+  const handleNextStep = () => {
+    setUserBpmOverride(null);
+    if (currentStepIndex < exercises.length - 1) {
+      setCurrentStepIndex((prev) => prev + 1);
+    } else {
+      finishWorkout();
+    }
+  };
+
+  const handlePrevStep = () => {
+    setUserBpmOverride(null);
+    if (currentStepIndex > 0) {
+      setCurrentStepIndex((prev) => prev - 1);
+    }
+  };
+
+  const finishWorkout = () => {
+    onNavigate('completion', {
+      workoutTitle: workoutData?.title || 'BeatSpeed Workout',
+      duration: `${Math.max(1, Math.round(elapsedSeconds / 60))} MIN`,
+      exercisesCount: String(exercises.length),
+      bpm: String(bpm),
+    });
+  };
+
+  const formatTimer = (totalSeconds: number) => {
+    const mins = Math.floor(totalSeconds / 60);
+    const secs = totalSeconds % 60;
+    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+  };
+
+  return (
+    <div className="page-view follow-along-view">
+      {/* Top Glassmorphic Session Bar */}
+      <div className="follow-top-bar">
+        <button className="btn-apple-exit" onClick={() => onNavigate('workouts')}>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+          <span>Exit Session</span>
+        </button>
+
+        <div className="session-progress-info">
+          <span className="step-counter">
+            MOVEMENT {currentStepIndex + 1} OF {exercises.length}
+          </span>
+          <h2 className="current-exercise-title">{currentExercise.name}</h2>
+        </div>
+
+        <div className="session-timer-box">
+          <span className="timer-label">ELAPSED</span>
+          <span className="timer-val">{formatTimer(elapsedSeconds)}</span>
+        </div>
+      </div>
+
+      {/* Main Studio Viewport */}
+      <div className="follow-main-container">
+        {/* Left/Main Player Viewport */}
+        <div className="follow-player-box">
+          <div className="player-viewport-bezel">
+            <Player
+              ref={playerRef}
+              key={`${workoutType}-${bpm}-${currentStepIndex}`}
+              component={renderAnimation}
+              durationInFrames={durationInFrames}
+              compositionWidth={1080}
+              compositionHeight={1920}
+              fps={FPS}
+              autoPlay={isPlaying}
+              loop
+              acknowledgeRemotionLicense
+              style={{ width: '100%', height: '100%' }}
+            />
+          </div>
+        </div>
+
+        {/* Right Session Control Dock */}
+        <div className="follow-sidebar">
+          {/* BPM Card */}
+          <div className="sidebar-card bpm-control-card">
+            <div className="flex justify-between items-center mb-1">
+              <span className="control-label mb-0">LIVE CADENCE</span>
+              <span className="hud-live-tag">LOCKED</span>
+            </div>
+
+            <div className="bpm-big-display">
+              <span className="bpm-num">{bpm}</span>
+              <span className="bpm-unit">BPM</span>
+            </div>
+
+            <div className="bpm-quick-btns mt-4">
+              <button className="btn-bpm-step" onClick={() => setUserBpmOverride(Math.max(50, bpm - 2))}>-2</button>
+              <button className="btn-bpm-step" onClick={() => setUserBpmOverride(Math.max(50, bpm - 1))}>-1</button>
+              <button className="btn-bpm-step" onClick={() => setUserBpmOverride(Math.min(180, bpm + 1))}>+1</button>
+              <button className="btn-bpm-step" onClick={() => setUserBpmOverride(Math.min(180, bpm + 2))}>+2</button>
+            </div>
+          </div>
+
+          {/* Audio Metronome Pill */}
+          <div className="sidebar-card flex justify-between items-center">
+            <div>
+              <span className="control-label mb-0">METRONOME SOUND</span>
+              <p className="text-xs text-slate-400 mt-1">Acoustic tempo pulses</p>
+            </div>
+            <button
+              className={`btn-sound-toggle ${tickEnabled ? 'on' : 'off'}`}
+              onClick={() => setTickEnabled(!tickEnabled)}
+            >
+              {tickEnabled ? 'Audio Active' : 'Muted'}
+            </button>
+          </div>
+
+          {/* Cadence Instruction */}
+          <div className="sidebar-card">
+            <span className="control-label">TEMPO CUE</span>
+            <p className="cadence-callout">
+              {currentExercise.cadence || 'Follow the beat'}
+            </p>
+            {currentExercise.reps && (
+              <p className="text-xs text-slate-400 mt-2 font-mono">TARGET: {currentExercise.reps} REPETITIONS</p>
+            )}
+          </div>
+
+          {/* Session Actions Dock */}
+          <div className="sidebar-card actions-card mt-auto">
+            <button
+              className="btn-apple-pill-secondary w-full mb-3"
+              onClick={() => {
+                if (isPlaying) {
+                  playerRef.current?.pause();
+                  setIsPlaying(false);
+                } else {
+                  playerRef.current?.play();
+                  setIsPlaying(true);
+                }
+              }}
+            >
+              {isPlaying ? 'Pause Workout' : 'Resume Workout'}
+            </button>
+
+            <div className="flex gap-2">
+              {currentStepIndex > 0 && (
+                <button className="btn-apple-pill-secondary flex-1 text-xs" onClick={handlePrevStep}>
+                  Previous
+                </button>
+              )}
+              <button className="btn-apple-pill-primary flex-1 text-xs" onClick={handleNextStep}>
+                {currentStepIndex < exercises.length - 1 ? 'Next Movement' : 'Complete Session'}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

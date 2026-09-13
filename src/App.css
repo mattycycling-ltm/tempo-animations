@@ -2773,3 +2773,258 @@ body {
   width: 100%;
   margin-top: 0.5rem;
 }
+
+/* ─── Booking Modal ──────────────────────────────────────────── */
+.booking-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 300;
+  padding: 1rem;
+}
+
+.booking-modal {
+  background: var(--apple-surface-elevated);
+  border: 1px solid var(--apple-border);
+  border-radius: var(--radius-card);
+  padding: 2rem;
+  width: 100%;
+  max-width: 440px;
+  position: relative;
+  animation: appleFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.booking-close-btn {
+  position: absolute;
+  top: 1.25rem;
+  right: 1.25rem;
+  background: var(--apple-card);
+  border: 1px solid var(--apple-border);
+  border-radius: 50%;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--apple-text-secondary);
+  transition: background 0.15s, color 0.15s;
+}
+
+.booking-close-btn:hover {
+  background: var(--apple-card-hover);
+  color: var(--apple-text-primary);
+}
+
+.booking-expert-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--apple-border);
+}
+
+.booking-expert-avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--apple-border);
+  flex-shrink: 0;
+}
+
+.booking-expert-name {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--apple-text-primary);
+}
+
+.booking-expert-cert {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--apple-accent);
+  margin-top: 2px;
+}
+
+.booking-generic-header {
+  margin-bottom: 1.5rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--apple-border);
+}
+
+.booking-generic-title {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--apple-text-primary);
+  margin-top: 0.35rem;
+}
+
+.booking-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.booking-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.booking-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--apple-text-tertiary);
+}
+
+.booking-optional {
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+  opacity: 0.6;
+}
+
+.booking-input,
+.booking-select,
+.booking-textarea {
+  background: var(--apple-card);
+  border: 1px solid var(--apple-border);
+  border-radius: var(--radius-inner);
+  color: var(--apple-text-primary);
+  font-size: 0.9rem;
+  padding: 0.65rem 0.9rem;
+  width: 100%;
+  transition: border-color 0.15s;
+  font-family: inherit;
+}
+
+.booking-input:focus,
+.booking-select:focus,
+.booking-textarea:focus {
+  outline: none;
+  border-color: var(--apple-accent);
+}
+
+.booking-input.error,
+.booking-select.error {
+  border-color: #ef4444;
+}
+
+.booking-input::placeholder,
+.booking-textarea::placeholder {
+  color: var(--apple-text-tertiary);
+  opacity: 0.6;
+}
+
+.booking-select {
+  -webkit-appearance: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2386868b' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  padding-right: 2.5rem;
+  cursor: pointer;
+}
+
+.booking-select option {
+  background: #1a1a1e;
+}
+
+.booking-textarea {
+  resize: vertical;
+  min-height: 80px;
+}
+
+.booking-error {
+  font-size: 0.72rem;
+  color: #ef4444;
+  font-weight: 600;
+}
+
+.booking-success {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 1rem 0;
+}
+
+.booking-success-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--apple-accent-soft);
+  border: 2px solid var(--apple-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--apple-accent);
+  margin-bottom: 1rem;
+}
+
+.booking-success-title {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--apple-text-primary);
+}
+
+.booking-success-sub {
+  font-size: 0.9rem;
+  color: var(--apple-text-secondary);
+  margin-top: 0.5rem;
+  line-height: 1.5;
+}
+
+/* ─── Expert Session Card (Follow-Along Sidebar) ─────────────── */
+.expert-session-profile {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.expert-session-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid var(--apple-border);
+  flex-shrink: 0;
+}
+
+.expert-session-name {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--apple-text-primary);
+  line-height: 1.2;
+}
+
+.expert-session-cert {
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--apple-accent);
+  margin-top: 2px;
+}
+
+.expert-session-quote {
+  font-size: 0.76rem;
+  color: var(--apple-text-secondary);
+  line-height: 1.45;
+  font-style: italic;
+  margin-top: 0.65rem;
+  padding-left: 0.75rem;
+  border-left: 2px solid var(--apple-border);
+}

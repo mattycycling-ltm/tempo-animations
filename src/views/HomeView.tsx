@@ -1,5 +1,5 @@
 import type { PageView } from '../components/Navbar';
-import { WORKOUTS_DATA } from '../data/mockData';
+import { WORKOUTS_DATA, EDUCATIONAL_DATA } from '../data/mockData';
 import { CertificationBadge } from '../components/Badges';
 import { Player } from '@remotion/player';
 import { PushupAnimation } from '../AnimationPreview';
@@ -173,6 +173,39 @@ export function HomeView({ onNavigate }: HomeViewProps) {
               </button>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* ── Educational Cards ── */}
+      <section className="section-container mt-16">
+        <div className="section-header text-center">
+          <span className="apple-eyebrow">Learn the Science</span>
+          <h2 className="section-headline">Understand the beat.</h2>
+        </div>
+
+        <div className="edu-cards-home-grid mt-8">
+          {EDUCATIONAL_DATA.map((item) => (
+            <button
+              key={item.id}
+              className="edu-card-home"
+              onClick={() => onNavigate('learn')}
+            >
+              <span className="edu-card-category-badge">{item.category}</span>
+              <h4 className="edu-card-title">{item.title}</h4>
+              <p className="edu-card-desc">{item.description}</p>
+              <div className="edu-card-takeaway">
+                <span className="edu-takeaway-label">Key Insight</span>
+                <p className="edu-takeaway-text">{item.keyTakeaway}</p>
+              </div>
+              <span className="edu-card-read-time">{item.readTime}</span>
+            </button>
+          ))}
+        </div>
+
+        <div className="text-center mt-8">
+          <button className="btn-apple-pill-secondary btn-sm" onClick={() => onNavigate('learn')}>
+            Explore All Articles →
+          </button>
         </div>
       </section>
 

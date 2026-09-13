@@ -2011,3 +2011,79 @@ body {
   color: var(--apple-accent);
   margin-top: 0.4rem;
 }
+
+/* ─── Podcast Snippets (Home) ───────────────────────────────── */
+.podcast-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+
+@media (max-width: 900px) {
+  .podcast-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.podcast-snippet-card {
+  background: var(--apple-card);
+  border: 1px solid var(--apple-border);
+  border-radius: var(--radius-card);
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.podcast-topic-pill {
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--apple-accent);
+  background: var(--apple-accent-soft);
+  padding: 0.2rem 0.6rem;
+  border-radius: 9999px;
+  display: inline-block;
+  width: fit-content;
+}
+
+.podcast-ep-title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--apple-text-primary);
+  line-height: 1.35;
+}
+
+.podcast-ep-desc {
+  font-size: 0.81rem;
+  color: var(--apple-text-secondary);
+  line-height: 1.55;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  flex: 1;
+}
+
+.podcast-meta-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid var(--apple-border);
+  padding-top: 0.75rem;
+  margin-top: auto;
+}
+
+.podcast-speaker-name {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--apple-text-secondary);
+}
+
+.podcast-duration-tag {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--apple-text-tertiary);
+  font-family: monospace;
+}

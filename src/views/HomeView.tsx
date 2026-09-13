@@ -1,5 +1,5 @@
 import type { PageView } from '../components/Navbar';
-import { WORKOUTS_DATA, EDUCATIONAL_DATA, EXPERTS_DATA } from '../data/mockData';
+import { WORKOUTS_DATA, EDUCATIONAL_DATA, EXPERTS_DATA, PODCAST_DATA } from '../data/mockData';
 import { CertificationBadge } from '../components/Badges';
 import { Player } from '@remotion/player';
 import { PushupAnimation } from '../AnimationPreview';
@@ -246,6 +246,34 @@ export function HomeView({ onNavigate }: HomeViewProps) {
         <div className="text-center mt-8">
           <button className="btn-apple-pill-secondary btn-sm" onClick={() => onNavigate('experts')}>
             Meet the Experts →
+          </button>
+        </div>
+      </section>
+
+      {/* ── Podcast Snippets ── */}
+      <section className="section-container mt-16">
+        <div className="section-header text-center">
+          <span className="apple-eyebrow">Listen & Learn</span>
+          <h2 className="section-headline">Hear from the people behind the training.</h2>
+        </div>
+
+        <div className="podcast-row mt-8">
+          {PODCAST_DATA.map((ep) => (
+            <div key={ep.id} className="podcast-snippet-card">
+              <span className="podcast-topic-pill">{ep.topic}</span>
+              <h4 className="podcast-ep-title">{ep.title}</h4>
+              <p className="podcast-ep-desc">{ep.description}</p>
+              <div className="podcast-meta-row">
+                <span className="podcast-speaker-name">{ep.speaker}</span>
+                <span className="podcast-duration-tag">{ep.duration}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="text-center mt-8">
+          <button className="btn-apple-pill-secondary btn-sm" onClick={() => onNavigate('learn')}>
+            Explore More →
           </button>
         </div>
       </section>

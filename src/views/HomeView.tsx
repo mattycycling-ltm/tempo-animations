@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { PageView } from '../components/Navbar';
 import { WORKOUTS_DATA, EDUCATIONAL_DATA, EXPERTS_DATA, PODCAST_DATA } from '../data/mockData';
 import { CertificationBadge, ComingSoonBadge } from '../components/Badges';
+import { BookingModal } from '../components/BookingModal';
 import { Player } from '@remotion/player';
 import { PushupAnimation, SitupAnimation } from '../AnimationPreview';
 
@@ -17,6 +18,7 @@ const SHOWCASE_DURATION_FRAMES = 640;
 export function HomeView({ onNavigate }: HomeViewProps) {
   const featuredWorkout = WORKOUTS_DATA[0];
   const [heroBpm, setHeroBpm] = useState(90);
+  const [homeBookingOpen, setHomeBookingOpen] = useState(false);
   const heroSitupDuration = Math.round(60 * (60 / heroBpm) * 4 * 4);
   const heroSliderPct = `${((heroBpm - 60) / 70) * 100}%`;
   const renderHeroSitup = () => <SitupAnimation bpm={heroBpm} />;
@@ -277,7 +279,10 @@ export function HomeView({ onNavigate }: HomeViewProps) {
           ))}
         </div>
 
-        <div className="text-center mt-8">
+        <div className="flex gap-3 justify-center mt-8">
+          <button className="btn-apple-pill-primary btn-sm" onClick={() => setHomeBookingOpen(true)}>
+            Book a Session
+          </button>
           <button className="btn-apple-pill-secondary btn-sm" onClick={() => onNavigate('experts')}>
             Meet the Experts →
           </button>
@@ -346,6 +351,12 @@ export function HomeView({ onNavigate }: HomeViewProps) {
           </button>
         </div>
       </section>
+
+      <BookingModal
+        expert={null}
+        open={homeBookingOpen}
+        onClose={() => setHomeBookingOpen(false)}
+      />
     </div>
   );
 }

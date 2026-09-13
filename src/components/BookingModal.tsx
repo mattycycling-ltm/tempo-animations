@@ -32,9 +32,11 @@ export function BookingModal({ expert, open, onClose }: BookingModalProps) {
   const [errors, setErrors] = useState<Partial<FormState>>({});
   const [status, setStatus] = useState<'idle' | 'sending' | 'success'>('idle');
   const firstInputRef = useRef<HTMLInputElement>(null);
+  const sendTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     if (!open) {
+      if (sendTimerRef.current) { clearTimeout(sendTimerRef.current); sendTimerRef.current = null; }
       const t = setTimeout(() => { setForm(EMPTY_FORM); setErrors({}); setStatus('idle'); }, 300);
       return () => clearTimeout(t);
     } else {
@@ -55,7 +57,7 @@ export function BookingModal({ expert, open, onClose }: BookingModalProps) {
   const validate = (): boolean => {
     const e: Partial<FormState> = {};
     if (!form.name.trim()) e.name = 'Required';
-    if (!form.email.trim() || !form.email.includes('@') || !form.email.includes('.'))
+    if (!form.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim()))
       e.email = 'Valid email required';
     if (!form.goal) e.goal = 'Required';
     if (!expert && !form.trainer) e.trainer = 'Required';
@@ -67,7 +69,7 @@ export function BookingModal({ expert, open, onClose }: BookingModalProps) {
     e.preventDefault();
     if (!validate()) return;
     setStatus('sending');
-    setTimeout(() => setStatus('success'), 1200);
+    sendTimerRef.current = setTimeout(() => setStatus('success'), 1200);
   };
 
   const resolvedExpert = expert ?? EXPERTS_DATA.find(ex => ex.id === form.trainer) ?? null;

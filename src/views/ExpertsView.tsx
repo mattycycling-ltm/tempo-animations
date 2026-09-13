@@ -89,7 +89,7 @@ export function ExpertsView({ onNavigate }: ExpertsViewProps) {
                 ))}
               </div>
 
-              <div className="mt-8 pt-6" style={{ borderTop: '1px solid var(--apple-border)' }}>
+              <div style={{ marginTop: '2rem', paddingTop: '1.5rem', borderTop: '1px solid var(--apple-border)' }}>
                 <button
                   className="btn-apple-pill-primary w-full"
                   onClick={() => {

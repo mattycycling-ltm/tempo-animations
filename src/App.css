@@ -2029,6 +2029,7 @@ body {
 .justify-between { justify-content: space-between; }
 .justify-center { justify-content: center; }
 .gap-2 { gap: 8px; }
+.gap-3 { gap: 12px; }
 .gap-4 { gap: 16px; }
 .text-center { text-align: center; }
 .w-full { width: 100%; }

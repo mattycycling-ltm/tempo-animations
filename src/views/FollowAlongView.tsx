@@ -238,7 +238,7 @@ export function FollowAlongView({
                 </div>
               </div>
               <blockquote className="expert-session-quote">
-                "{sessionExpert.philosophy.slice(0, 90)}…"
+                "{sessionExpert.philosophy.length > 90 ? sessionExpert.philosophy.slice(0, 90) + '…' : sessionExpert.philosophy}"
               </blockquote>
               <button
                 className="btn-apple-pill-secondary btn-sm w-full mt-3"

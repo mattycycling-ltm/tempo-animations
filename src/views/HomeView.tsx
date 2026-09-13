@@ -23,26 +23,48 @@ export function HomeView({ onNavigate }: HomeViewProps) {
 
   return (
     <div className="page-view home-view">
-      {/* ── Clean Hero ── */}
-      <section className="apple-hero-section text-center">
-        <span className="apple-eyebrow">BeatSpeed Training</span>
-        <h1 className="apple-hero-headline">Train to the beat.</h1>
-        <p className="apple-hero-sub max-w-xl mx-auto">
-          Instead of just listening to music while you exercise, the beat guides the speed of your movement.
-          Find your rhythm and follow along.
-        </p>
+      {/* ── Hero — Two-column web layout ── */}
+      <section className="hero-web-layout">
+        {/* Left: copy + controls */}
+        <div className="hero-text-col">
+          <span className="apple-eyebrow">BeatSpeed Training</span>
+          <h1 className="apple-hero-headline">Train to the beat.</h1>
+          <p className="apple-hero-sub">
+            Instead of just listening to music while you exercise, the beat guides
+            the speed of your movement. Find your rhythm and follow along.
+          </p>
 
-        <div className="apple-hero-cta-row mt-8">
-          <button className="btn-apple-pill-primary" onClick={() => onNavigate('workouts')}>
-            Start a Workout
-          </button>
-          <button className="btn-apple-pill-secondary" onClick={() => onNavigate('learn')}>
-            See How It Works
-          </button>
+          <div className="apple-hero-cta-row mt-8">
+            <button className="btn-apple-pill-primary" onClick={() => onNavigate('workouts')}>
+              Start a Workout
+            </button>
+            <button className="btn-apple-pill-secondary" onClick={() => onNavigate('learn')}>
+              See How It Works
+            </button>
+          </div>
+
+          {/* BPM + slider lives in the text column */}
+          <div className="hero-situp-bpm mt-10">
+            <span className="hero-situp-bpm-num">{heroBpm}</span>
+            <span className="hero-situp-bpm-unit">BPM</span>
+          </div>
+          <div className="hero-situp-controls mt-3">
+            <button className="hero-bpm-step" onClick={() => setHeroBpm(b => Math.max(60, b - 5))}>−5</button>
+            <input
+              type="range"
+              min={60}
+              max={130}
+              value={heroBpm}
+              onChange={e => setHeroBpm(Number(e.target.value))}
+              className="hero-bpm-slider"
+              style={{ '--pct': heroSliderPct } as React.CSSProperties}
+            />
+            <button className="hero-bpm-step" onClick={() => setHeroBpm(b => Math.min(130, b + 5))}>+5</button>
+          </div>
         </div>
 
-        {/* ── Interactive Situp Demo ── */}
-        <div className="hero-situp-demo mt-10">
+        {/* Right: animation only */}
+        <div className="hero-anim-col">
           <div className="hero-situp-player">
             <Player
               key={`hero-situp-${heroBpm}`}
@@ -56,31 +78,6 @@ export function HomeView({ onNavigate }: HomeViewProps) {
               acknowledgeRemotionLicense
               style={{ width: '100%', height: '100%' }}
             />
-          </div>
-
-          <div className="hero-situp-bpm mt-5">
-            <span className="hero-situp-bpm-num">{heroBpm}</span>
-            <span className="hero-situp-bpm-unit">BPM</span>
-          </div>
-
-          <div className="hero-situp-controls mt-3">
-            <button
-              className="hero-bpm-step"
-              onClick={() => setHeroBpm(b => Math.max(60, b - 5))}
-            >−5</button>
-            <input
-              type="range"
-              min={60}
-              max={130}
-              value={heroBpm}
-              onChange={e => setHeroBpm(Number(e.target.value))}
-              className="hero-bpm-slider"
-              style={{ '--pct': heroSliderPct } as React.CSSProperties}
-            />
-            <button
-              className="hero-bpm-step"
-              onClick={() => setHeroBpm(b => Math.min(130, b + 5))}
-            >+5</button>
           </div>
         </div>
       </section>

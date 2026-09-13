@@ -43,6 +43,7 @@ body {
 
 .main-content-container {
   flex: 1;
+  padding-top: 64px; /* offset for fixed navbar */
 }
 
 .page-view {
@@ -257,8 +258,10 @@ body {
 
 /* ─── Apple Navigation Bar ─────────────────────────────────── */
 .navbar-container {
-  position: sticky;
+  position: fixed;
   top: 0;
+  left: 0;
+  right: 0;
   z-index: 100;
   background: rgba(0, 0, 0, 0.75);
   backdrop-filter: saturate(180%) blur(20px);

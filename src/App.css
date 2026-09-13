@@ -1802,3 +1802,48 @@ body {
 .text-slate-400 { color: #94a3b8; }
 .text-slate-500 { color: #64748b; }
 .text-emerald-400 { color: #34d399; }
+
+/* ─── Showcase Section ──────────────────────────────────────── */
+.showcase-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3.5rem;
+  align-items: center;
+}
+
+@media (max-width: 768px) {
+  .showcase-grid {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+}
+
+.showcase-text-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.showcase-body {
+  font-size: 1.05rem;
+  color: var(--apple-text-secondary);
+  line-height: 1.65;
+  margin-top: 0.75rem;
+}
+
+.showcase-player-side {
+  display: flex;
+  justify-content: center;
+}
+
+.showcase-player-bezel {
+  width: 210px;
+  height: 374px;
+  border-radius: 28px;
+  overflow: hidden;
+  border: 1px solid var(--apple-border);
+  background: #000;
+  box-shadow:
+    0 0 0 1px var(--apple-border),
+    0 24px 60px rgba(0, 0, 0, 0.5);
+}

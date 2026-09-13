@@ -1,10 +1,17 @@
 import type { PageView } from '../components/Navbar';
 import { WORKOUTS_DATA } from '../data/mockData';
 import { CertificationBadge } from '../components/Badges';
+import { Player } from '@remotion/player';
+import { PushupAnimation } from '../AnimationPreview';
 
 interface HomeViewProps {
   onNavigate: (page: PageView, params?: Record<string, string>) => void;
 }
+
+// Defined outside component to prevent re-creation on every render
+const ShowcaseAnimation = () => <PushupAnimation bpm={90} beatsPerRep={4} />;
+// 60fps × (60/90 bpm) × 4 beats/rep × 4 reps = 640 frames
+const SHOWCASE_DURATION_FRAMES = 640;
 
 export function HomeView({ onNavigate }: HomeViewProps) {
   const featuredWorkout = WORKOUTS_DATA[0];
@@ -71,6 +78,41 @@ export function HomeView({ onNavigate }: HomeViewProps) {
             <p className="tip-desc">
               Watch the animated guide and listen to the audio metronome to keep your reps smooth and consistent.
             </p>
+          </div>
+        </div>
+      </section>
+
+      {/* ── See It In Action ── */}
+      <section className="section-container mt-16">
+        <div className="showcase-grid">
+          <div className="showcase-text-side">
+            <span className="apple-eyebrow">Live Demo</span>
+            <h2 className="section-headline">The beat guides each rep.</h2>
+            <p className="showcase-body">
+              4 beats down. 4 beats up. The metronome keeps your pace honest — no rushing, no slowing down mid-set.
+            </p>
+            <button
+              className="btn-apple-pill-primary mt-6"
+              onClick={() => onNavigate('workouts')}
+            >
+              Start a Workout
+            </button>
+          </div>
+
+          <div className="showcase-player-side">
+            <div className="showcase-player-bezel">
+              <Player
+                component={ShowcaseAnimation}
+                durationInFrames={SHOWCASE_DURATION_FRAMES}
+                compositionWidth={1080}
+                compositionHeight={1920}
+                fps={60}
+                autoPlay
+                loop
+                acknowledgeRemotionLicense
+                style={{ width: '100%', height: '100%' }}
+              />
+            </div>
           </div>
         </div>
       </section>

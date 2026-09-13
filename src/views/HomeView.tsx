@@ -17,7 +17,6 @@ const SHOWCASE_DURATION_FRAMES = 640;
 export function HomeView({ onNavigate }: HomeViewProps) {
   const featuredWorkout = WORKOUTS_DATA[0];
   const [heroBpm, setHeroBpm] = useState(90);
-  const beatDuration = `${(60 / heroBpm).toFixed(3)}s`;
   const heroSitupDuration = Math.round(60 * (60 / heroBpm) * 4 * 4);
   const heroSliderPct = `${((heroBpm - 60) / 70) * 100}%`;
   const renderHeroSitup = () => <SitupAnimation bpm={heroBpm} />;
@@ -42,64 +41,47 @@ export function HomeView({ onNavigate }: HomeViewProps) {
           </button>
         </div>
 
-        {/* ── Interactive Hero Demo ── */}
-        <div className="hero-demo-block mt-10">
-          {/* BPM Ring */}
-          <div className="hero-ring-col">
-            <div className="bpm-ring-ripple" style={{ animationDuration: beatDuration }} />
-            <div className="bpm-ring" style={{ animationDuration: beatDuration }}>
-              <span className="bpm-ring-number">{heroBpm}</span>
-              <span className="bpm-ring-unit">BPM</span>
-            </div>
+        {/* ── Interactive Situp Demo ── */}
+        <div className="hero-situp-demo mt-10">
+          <div className="hero-situp-player">
+            <Player
+              key={`hero-situp-${heroBpm}`}
+              component={renderHeroSitup}
+              durationInFrames={heroSitupDuration}
+              compositionWidth={1080}
+              compositionHeight={1920}
+              fps={60}
+              autoPlay
+              loop
+              acknowledgeRemotionLicense
+              style={{ width: '100%', height: '100%' }}
+            />
           </div>
 
-          {/* Live Situp Animation */}
-          <div className="hero-player-col">
-            <div className="hero-player-bezel">
-              <Player
-                key={`hero-situp-${heroBpm}`}
-                component={renderHeroSitup}
-                durationInFrames={heroSitupDuration}
-                compositionWidth={1080}
-                compositionHeight={1920}
-                fps={60}
-                autoPlay
-                loop
-                acknowledgeRemotionLicense
-                style={{ width: '100%', height: '100%' }}
-              />
-            </div>
+          <div className="hero-situp-bpm mt-5">
+            <span className="hero-situp-bpm-num">{heroBpm}</span>
+            <span className="hero-situp-bpm-unit">BPM</span>
           </div>
-        </div>
 
-        {/* BPM Slider */}
-        <div className="hero-bpm-control mt-6">
-          <div className="hero-bpm-row">
+          <div className="hero-situp-controls mt-3">
             <button
               className="hero-bpm-step"
               onClick={() => setHeroBpm(b => Math.max(60, b - 5))}
             >−5</button>
-            <div className="hero-bpm-slider-wrap">
-              <input
-                type="range"
-                min={60}
-                max={130}
-                value={heroBpm}
-                onChange={e => setHeroBpm(Number(e.target.value))}
-                className="hero-bpm-slider"
-                style={{ '--pct': heroSliderPct } as React.CSSProperties}
-              />
-              <div className="hero-slider-labels">
-                <span>Slow · 60</span>
-                <span>Fast · 130</span>
-              </div>
-            </div>
+            <input
+              type="range"
+              min={60}
+              max={130}
+              value={heroBpm}
+              onChange={e => setHeroBpm(Number(e.target.value))}
+              className="hero-bpm-slider"
+              style={{ '--pct': heroSliderPct } as React.CSSProperties}
+            />
             <button
               className="hero-bpm-step"
               onClick={() => setHeroBpm(b => Math.min(130, b + 5))}
             >+5</button>
           </div>
-          <p className="hero-bpm-hint">Drag to feel the difference</p>
         </div>
       </section>
 

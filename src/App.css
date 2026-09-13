@@ -1884,97 +1884,78 @@ body {
   color: var(--apple-text-tertiary);
 }
 
-/* ─── Hero Interactive Demo ─────────────────────────────────── */
-.hero-demo-block {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 2.5rem;
-}
-
-@media (max-width: 640px) {
-  .hero-demo-block {
-    flex-direction: column;
-    gap: 1.75rem;
-  }
-}
-
-.hero-ring-col {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.hero-player-col {
-  flex-shrink: 0;
-}
-
-.hero-player-bezel {
-  width: 148px;
-  height: 263px;
-  border-radius: 20px;
-  overflow: hidden;
-  border: 1px solid var(--apple-border);
-  background: #000;
-  box-shadow:
-    0 0 0 1px var(--apple-border),
-    0 16px 48px rgba(0, 0, 0, 0.6);
-}
-
-.hero-bpm-control {
+/* ─── Hero Interactive Situp Demo ───────────────────────────── */
+.hero-situp-demo {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.6rem;
 }
 
-.hero-bpm-row {
+.hero-situp-player {
+  width: 240px;
+  height: 427px;
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+.hero-situp-bpm {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  line-height: 1;
+}
+
+.hero-situp-bpm-num {
+  font-size: 4rem;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  color: var(--apple-accent);
+}
+
+.hero-situp-bpm-unit {
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--apple-accent);
+  opacity: 0.65;
+}
+
+.hero-situp-controls {
   display: flex;
   align-items: center;
-  gap: 0.85rem;
-  width: 100%;
-  max-width: 420px;
+  gap: 0.75rem;
+  width: 280px;
 }
 
 .hero-bpm-step {
-  background: var(--apple-card);
+  background: transparent;
   border: 1px solid var(--apple-border);
-  color: var(--apple-text-primary);
+  color: var(--apple-text-secondary);
   border-radius: 8px;
-  padding: 6px 12px;
+  padding: 5px 11px;
   font-size: 0.88rem;
   font-weight: 700;
   cursor: pointer;
   flex-shrink: 0;
-  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  transition: border-color 0.15s, color 0.15s;
   user-select: none;
 }
 
 .hero-bpm-step:hover {
-  background: var(--apple-card-hover);
   border-color: var(--apple-accent);
   color: var(--apple-accent);
-}
-
-.hero-bpm-slider-wrap {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
 }
 
 .hero-bpm-slider {
   -webkit-appearance: none;
   appearance: none;
-  width: 100%;
-  height: 4px;
+  flex: 1;
+  height: 3px;
   border-radius: 2px;
   background: linear-gradient(
     to right,
     var(--apple-accent) var(--pct),
-    rgba(255, 255, 255, 0.12) var(--pct)
+    rgba(255, 255, 255, 0.1) var(--pct)
   );
   outline: none;
   cursor: pointer;
@@ -1982,38 +1963,21 @@ body {
 
 .hero-bpm-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
   border-radius: 50%;
   background: #ffffff;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
   cursor: grab;
 }
 
 .hero-bpm-slider::-moz-range-thumb {
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
   border: none;
   border-radius: 50%;
   background: #ffffff;
   cursor: grab;
-}
-
-.hero-slider-labels {
-  display: flex;
-  justify-content: space-between;
-  font-size: 0.6rem;
-  color: var(--apple-text-tertiary);
-  font-family: monospace;
-  letter-spacing: 0.04em;
-}
-
-.hero-bpm-hint {
-  font-size: 0.65rem;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--apple-text-tertiary);
 }
 
 /* ─── Utilities ────────────────────────────────────────────── */

@@ -1259,6 +1259,89 @@ body {
   margin-top: 4px;
 }
 
+/* ─── Session Action Controls ───────────────────────────────── */
+.actions-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.session-play-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 11px 16px;
+  border-radius: var(--radius-inner);
+  font-size: 0.87rem;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--apple-text-primary);
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+  letter-spacing: -0.01em;
+}
+
+.session-play-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.session-play-btn.paused {
+  background: var(--apple-accent-soft);
+  border-color: var(--apple-accent);
+  color: var(--apple-accent);
+}
+
+.session-nav-row {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  gap: 8px;
+}
+
+.session-nav-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 11px 14px;
+  border-radius: var(--radius-inner);
+  font-size: 0.87rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  letter-spacing: -0.01em;
+}
+
+.session-nav-prev {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--apple-text-secondary);
+}
+
+.session-nav-prev:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.2);
+  color: var(--apple-text-primary);
+}
+
+.session-nav-prev:disabled {
+  opacity: 0.2;
+  cursor: default;
+  pointer-events: none;
+}
+
+.session-nav-next {
+  background: #ffffff;
+  border: 1px solid transparent;
+  color: #000000;
+}
+
+.session-nav-next:hover {
+  background: #ebebed;
+}
+
 /* ─── Apple Completion View ────────────────────────────────── */
 .completion-view {
   display: flex;

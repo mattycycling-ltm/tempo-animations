@@ -220,7 +220,9 @@ export function FollowAlongView({
           <div className="sidebar-card bpm-control-card">
             <div className="flex justify-between items-center mb-1">
               <span className="control-label mb-0">LIVE CADENCE</span>
-              <span className="hud-live-tag">LOCKED</span>
+              {userBpmOverride !== null && (
+                <span className="hud-live-tag">ADJUSTED</span>
+              )}
             </div>
 
             <div className="bpm-big-display">
@@ -263,8 +265,9 @@ export function FollowAlongView({
 
           {/* Session Actions Dock */}
           <div className="sidebar-card actions-card mt-auto">
+            {/* Pause / Resume */}
             <button
-              className="btn-apple-pill-secondary w-full mb-3"
+              className={`session-play-btn w-full ${isPlaying ? '' : 'paused'}`}
               onClick={() => {
                 if (isPlaying) {
                   playerRef.current?.pause();
@@ -275,17 +278,41 @@ export function FollowAlongView({
                 }
               }}
             >
-              {isPlaying ? 'Pause Workout' : 'Resume Workout'}
+              {isPlaying ? (
+                <>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+                    <rect x="6" y="4" width="4" height="16" rx="1"/>
+                    <rect x="14" y="4" width="4" height="16" rx="1"/>
+                  </svg>
+                  Pause
+                </>
+              ) : (
+                <>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+                    <polygon points="5 3 19 12 5 21 5 3"/>
+                  </svg>
+                  Resume
+                </>
+              )}
             </button>
 
-            <div className="flex gap-2">
-              {currentStepIndex > 0 && (
-                <button className="btn-apple-pill-secondary flex-1 text-xs" onClick={handlePrevStep}>
-                  Previous
-                </button>
-              )}
-              <button className="btn-apple-pill-primary flex-1 text-xs" onClick={handleNextStep}>
-                {currentStepIndex < exercises.length - 1 ? 'Next Movement' : 'Complete Session'}
+            {/* Prev / Next navigation */}
+            <div className="session-nav-row">
+              <button
+                className="session-nav-btn session-nav-prev"
+                onClick={handlePrevStep}
+                disabled={currentStepIndex === 0}
+                aria-label="Previous exercise"
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M19 12H5M12 19l-7-7 7-7"/>
+                </svg>
+              </button>
+              <button className="session-nav-btn session-nav-next" onClick={handleNextStep}>
+                {currentStepIndex < exercises.length - 1 ? 'Next Movement' : 'Finish Session'}
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M5 12h14M12 5l7 7-7 7"/>
+                </svg>
               </button>
             </div>
           </div>

@@ -1,5 +1,5 @@
 import type { PageView } from '../components/Navbar';
-import { WORKOUTS_DATA, EDUCATIONAL_DATA } from '../data/mockData';
+import { WORKOUTS_DATA, EDUCATIONAL_DATA, EXPERTS_DATA } from '../data/mockData';
 import { CertificationBadge } from '../components/Badges';
 import { Player } from '@remotion/player';
 import { PushupAnimation } from '../AnimationPreview';
@@ -209,16 +209,43 @@ export function HomeView({ onNavigate }: HomeViewProps) {
         </div>
       </section>
 
-      {/* ── Simple Trainer Note ── */}
-      <section className="section-container mt-16 mb-8 text-center">
-        <div className="simple-trust-box max-w-xl mx-auto">
-          <CertificationBadge />
-          <h3 className="text-lg font-bold text-white mt-3">Designed with Certified Trainers</h3>
-          <p className="text-sm text-slate-400 mt-2 leading-relaxed">
-            Every workout is reviewed by certified ITC fitness professionals to make sure movement paces are safe, effective, and sustainable.
+      {/* ── Expert Teaser ── */}
+      <section className="section-container mt-16">
+        <div className="section-header text-center">
+          <span className="apple-eyebrow">ITC Experts</span>
+          <h2 className="section-headline">Train with expert guidance.</h2>
+          <p className="apple-hero-sub max-w-xl mx-auto">
+            Every workout is reviewed by certified professionals who understand how to pace training safely.
           </p>
-          <button className="btn-apple-pill-secondary btn-sm mt-4" onClick={() => onNavigate('experts')}>
-            Meet the Trainers →
+        </div>
+
+        <div className="expert-teaser-grid mt-8">
+          {EXPERTS_DATA.map((expert) => (
+            <div key={expert.id} className="expert-teaser-card">
+              <img
+                src={expert.avatarUrl}
+                alt={expert.name}
+                className="expert-teaser-avatar"
+              />
+              <div className="expert-teaser-info">
+                <CertificationBadge />
+                <h4 className="expert-teaser-name">{expert.name}</h4>
+                <p className="expert-teaser-role">{expert.title}</p>
+                <p className="expert-teaser-specialty">
+                  <span className="specialty-kicker">Specialty: </span>
+                  {expert.specialty}
+                </p>
+                <span className="expert-teaser-workout-count">
+                  {expert.certifiedWorkoutsCount} certified workouts
+                </span>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="text-center mt-8">
+          <button className="btn-apple-pill-secondary btn-sm" onClick={() => onNavigate('experts')}>
+            Meet the Experts →
           </button>
         </div>
       </section>

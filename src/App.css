@@ -1938,3 +1938,76 @@ body {
   margin-top: auto;
   padding-top: 0.5rem;
 }
+
+/* ─── Expert Teaser (Home) ──────────────────────────────────── */
+.expert-teaser-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.5rem;
+}
+
+@media (max-width: 640px) {
+  .expert-teaser-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.expert-teaser-card {
+  background: var(--apple-card);
+  border: 1px solid var(--apple-border);
+  border-radius: var(--radius-card);
+  padding: 1.75rem;
+  display: flex;
+  gap: 1.25rem;
+  align-items: flex-start;
+}
+
+.expert-teaser-avatar {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--apple-border);
+  flex-shrink: 0;
+}
+
+.expert-teaser-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.expert-teaser-name {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--apple-text-primary);
+  margin-top: 0.3rem;
+  line-height: 1.2;
+}
+
+.expert-teaser-role {
+  font-size: 0.76rem;
+  color: var(--apple-text-secondary);
+  line-height: 1.4;
+}
+
+.expert-teaser-specialty {
+  font-size: 0.76rem;
+  color: var(--apple-text-secondary);
+  margin-top: 0.15rem;
+}
+
+.specialty-kicker {
+  color: var(--apple-text-tertiary);
+  font-weight: 600;
+}
+
+.expert-teaser-workout-count {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--apple-accent);
+  margin-top: 0.4rem;
+}

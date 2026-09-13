@@ -2143,3 +2143,206 @@ body {
   color: var(--apple-text-tertiary);
   flex-shrink: 0;
 }
+
+/* ─── Playground Page ───────────────────────────────────────── */
+.playground-icon-row {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.playground-icon-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  background: var(--apple-card);
+  border: 1px solid var(--apple-border);
+  border-radius: var(--radius-inner);
+  padding: 0.85rem 0.7rem;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.15s;
+  min-width: 70px;
+  color: var(--apple-text-secondary);
+}
+
+.playground-icon-card:hover {
+  background: var(--apple-card-hover);
+  border-color: var(--apple-border-hover);
+  color: var(--apple-text-primary);
+  transform: translateY(-2px);
+}
+
+.playground-icon-card.active {
+  background: var(--apple-accent-soft);
+  border-color: var(--apple-accent);
+  color: var(--apple-accent);
+}
+
+.playground-icon-svg {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.playground-icon-svg svg {
+  width: 100%;
+  height: 100%;
+}
+
+.playground-icon-label {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.playground-main-grid {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2.5rem;
+  align-items: start;
+}
+
+@media (max-width: 768px) {
+  .playground-main-grid {
+    grid-template-columns: 1fr;
+  }
+  .playground-icon-row {
+    justify-content: flex-start;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    padding-bottom: 0.5rem;
+    scrollbar-width: none;
+  }
+  .playground-icon-row::-webkit-scrollbar { display: none; }
+}
+
+.playground-player-bezel {
+  width: 260px;
+  height: 462px;
+  border-radius: 28px;
+  overflow: hidden;
+  border: 1px solid var(--apple-border);
+  background: #000;
+  box-shadow: 0 0 0 1px var(--apple-border), 0 24px 60px rgba(0, 0, 0, 0.5);
+  flex-shrink: 0;
+}
+
+.playground-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  padding-top: 0.25rem;
+}
+
+.playground-control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.playground-section-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--apple-text-tertiary);
+}
+
+.playground-bpm-display {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  line-height: 1;
+}
+
+.playground-bpm-number {
+  font-size: 3.2rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: var(--apple-accent);
+}
+
+.playground-bpm-unit {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--apple-text-secondary);
+}
+
+.playground-bpm-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(
+    to right,
+    var(--apple-accent) var(--pct),
+    rgba(255, 255, 255, 0.12) var(--pct)
+  );
+  outline: none;
+  cursor: pointer;
+}
+
+.playground-bpm-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+  cursor: grab;
+}
+
+.playground-bpm-slider::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border: none;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+  cursor: grab;
+}
+
+.playground-slider-range-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.65rem;
+  color: var(--apple-text-tertiary);
+  font-family: monospace;
+}
+
+.playground-toggle-group {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.playground-toggle-btn {
+  background: var(--apple-card);
+  border: 1px solid var(--apple-border);
+  border-radius: var(--radius-inner);
+  color: var(--apple-text-secondary);
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.playground-toggle-btn:hover {
+  background: var(--apple-card-hover);
+  border-color: var(--apple-border-hover);
+  color: var(--apple-text-primary);
+}
+
+.playground-toggle-btn.active {
+  background: var(--apple-accent-soft);
+  border-color: var(--apple-accent);
+  color: var(--apple-accent);
+}

@@ -2087,3 +2087,59 @@ body {
   color: var(--apple-text-tertiary);
   font-family: monospace;
 }
+
+/* ─── MyBeatSpeed Teaser (Home) ─────────────────────────────── */
+.mbs-teaser-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.mbs-flow-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.mbs-flow-step {
+  background: var(--apple-card);
+  border: 1px solid var(--apple-border);
+  border-radius: var(--radius-card);
+  padding: 1rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 145px;
+}
+
+.mbs-flow-step.highlight {
+  border-color: var(--apple-accent);
+  background: var(--apple-accent-soft);
+}
+
+.mbs-flow-step.future {
+  opacity: 0.55;
+}
+
+.mbs-flow-label {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--apple-text-primary);
+  text-align: center;
+}
+
+.mbs-flow-sublabel {
+  font-size: 0.68rem;
+  color: var(--apple-text-secondary);
+  text-align: center;
+  line-height: 1.3;
+}
+
+.mbs-flow-arrow {
+  font-size: 1.3rem;
+  color: var(--apple-text-tertiary);
+  flex-shrink: 0;
+}

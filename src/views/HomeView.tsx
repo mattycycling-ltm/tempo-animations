@@ -1,6 +1,6 @@
 import type { PageView } from '../components/Navbar';
 import { WORKOUTS_DATA, EDUCATIONAL_DATA, EXPERTS_DATA, PODCAST_DATA } from '../data/mockData';
-import { CertificationBadge } from '../components/Badges';
+import { CertificationBadge, ComingSoonBadge } from '../components/Badges';
 import { Player } from '@remotion/player';
 import { PushupAnimation } from '../AnimationPreview';
 
@@ -274,6 +274,41 @@ export function HomeView({ onNavigate }: HomeViewProps) {
         <div className="text-center mt-8">
           <button className="btn-apple-pill-secondary btn-sm" onClick={() => onNavigate('learn')}>
             Explore More →
+          </button>
+        </div>
+      </section>
+
+      {/* ── MyBeatSpeed Teaser ── */}
+      <section className="section-container mt-16 mb-8 text-center">
+        <div className="mbs-teaser-inner">
+          <ComingSoonBadge />
+          <h2 className="section-headline mt-4">Your music. Your tempo.</h2>
+          <p className="apple-hero-sub max-w-xl mx-auto">
+            BeatSpeed Training defines your pace. MyBeatSpeed will bring that exact tempo into your music library — no pitch distortion.
+          </p>
+
+          <div className="mbs-flow-row mt-10">
+            <div className="mbs-flow-step">
+              <span className="mbs-flow-label">BeatSpeed Training</span>
+              <span className="mbs-flow-sublabel">Defines your tempo</span>
+            </div>
+            <span className="mbs-flow-arrow">→</span>
+            <div className="mbs-flow-step highlight">
+              <span className="mbs-flow-label">90 BPM</span>
+              <span className="mbs-flow-sublabel">Your target cadence</span>
+            </div>
+            <span className="mbs-flow-arrow">→</span>
+            <div className="mbs-flow-step future">
+              <span className="mbs-flow-label">MyBeatSpeed</span>
+              <span className="mbs-flow-sublabel">Your music at that BPM</span>
+            </div>
+          </div>
+
+          <button
+            className="btn-apple-pill-secondary btn-sm mt-8"
+            onClick={() => onNavigate('mybeatspeed')}
+          >
+            Learn More →
           </button>
         </div>
       </section>

@@ -193,6 +193,126 @@ export const EXPERTS_DATA: ExpertData[] = [
   }
 ];
 
+export interface ProgramWeek {
+  week: number;
+  focus: string;
+  sets: number;
+  reps: number;
+  bpm: number;
+  cadence?: string;
+  note?: string;
+}
+
+export interface ProgramData {
+  id: string;
+  title: string;
+  movement: WorkoutType;
+  level: 'Beginner' | 'Intermediate' | 'Advanced';
+  durationWeeks: number;
+  description: string;
+  expertId?: string;
+  weeks: ProgramWeek[];
+}
+
+export const PROGRAMS_DATA: ProgramData[] = [
+  {
+    id: 'prog-pushup',
+    title: 'Push-up Progression',
+    movement: 'pushups',
+    level: 'Beginner',
+    durationWeeks: 6,
+    description: 'Build upper body strength and endurance over 6 weeks by gradually increasing volume and tempo — all locked to a metronome for perfect reps every time.',
+    expertId: 'expert-marcus',
+    weeks: [
+      { week: 1, focus: 'Foundation',  sets: 3, reps: 8,  bpm: 80, cadence: '4 beats / rep', note: 'Prioritise a full range of motion over speed.' },
+      { week: 2, focus: 'Volume',      sets: 3, reps: 10, bpm: 82, cadence: '4 beats / rep', note: 'Add 2 reps — keep the same deliberate tempo.' },
+      { week: 3, focus: 'Tempo',       sets: 4, reps: 10, bpm: 85, cadence: '4 beats / rep', note: 'Extra set this week. Focus on a controlled descent.' },
+      { week: 4, focus: 'Strength',    sets: 4, reps: 12, bpm: 87, cadence: '4 beats / rep', note: 'If your form breaks, drop the BPM 3 points.' },
+      { week: 5, focus: 'Endurance',   sets: 5, reps: 12, bpm: 90, cadence: '4 beats / rep', note: "You're building work capacity — rest 90 s between sets." },
+      { week: 6, focus: 'Peak',        sets: 5, reps: 15, bpm: 95, cadence: '4 beats / rep', note: 'Final week. Go for clean reps at a pace that challenges you.' },
+    ],
+  },
+  {
+    id: 'prog-pullup',
+    title: 'Pull-up Progression',
+    movement: 'pullups',
+    level: 'Intermediate',
+    durationWeeks: 6,
+    description: 'Master strict vertical pulling using beat-guided cadence to eliminate kipping and maximise lat engagement over a 6-week build.',
+    expertId: 'expert-marcus',
+    weeks: [
+      { week: 1, focus: 'Foundation',  sets: 3, reps: 4,  bpm: 78, cadence: '4 beats / rep', note: 'Slow and strict — no momentum.' },
+      { week: 2, focus: 'Volume',      sets: 3, reps: 5,  bpm: 80, cadence: '4 beats / rep', note: 'One extra rep per set. Own every inch.' },
+      { week: 3, focus: 'Tempo',       sets: 4, reps: 5,  bpm: 82, cadence: '4 beats / rep', note: 'Add a set this week and feel the added burn.' },
+      { week: 4, focus: 'Strength',    sets: 4, reps: 6,  bpm: 85, cadence: '4 beats / rep', note: 'Up the reps. Chest to bar on every rep.' },
+      { week: 5, focus: 'Endurance',   sets: 4, reps: 8,  bpm: 88, cadence: '4 beats / rep', note: 'Two extra reps — this is where it gets real.' },
+      { week: 6, focus: 'Peak',        sets: 5, reps: 8,  bpm: 90, cadence: '4 beats / rep', note: 'Peak week. Max sets, strict form, high tempo.' },
+    ],
+  },
+  {
+    id: 'prog-abs',
+    title: 'Core Strength Program',
+    movement: 'abs',
+    level: 'Beginner',
+    durationWeeks: 4,
+    description: 'A 4-week core program that uses metronome-paced sit-ups to build real trunk strength — no rushing, no momentum, just honest reps.',
+    expertId: 'expert-sarah',
+    weeks: [
+      { week: 1, focus: 'Foundation',  sets: 3, reps: 12, bpm: 82, cadence: '4 beats / rep', note: 'Feel each rep from the bottom up. Don\'t use your neck.' },
+      { week: 2, focus: 'Volume',      sets: 3, reps: 15, bpm: 85, cadence: '4 beats / rep', note: '3 extra reps per set — maintain the same tempo.' },
+      { week: 3, focus: 'Intensity',   sets: 4, reps: 15, bpm: 88, cadence: '4 beats / rep', note: 'Increase both sets and BPM. Rest 60 s between sets.' },
+      { week: 4, focus: 'Peak',        sets: 4, reps: 20, bpm: 92, cadence: '4 beats / rep', note: 'Final push — 20 clean reps per set at peak tempo.' },
+    ],
+  },
+  {
+    id: 'prog-dips',
+    title: 'Dips Power Program',
+    movement: 'dips',
+    level: 'Intermediate',
+    durationWeeks: 4,
+    description: 'Build tricep and chest power with 4 weeks of beat-locked dips — the metronome keeps your eccentric phase honest and your joints safe.',
+    expertId: 'expert-marcus',
+    weeks: [
+      { week: 1, focus: 'Foundation',  sets: 3, reps: 8,  bpm: 78, cadence: '2 beats / rep', note: 'Lower to 90°. Don\'t lock out at the top.' },
+      { week: 2, focus: 'Volume',      sets: 3, reps: 10, bpm: 80, cadence: '2 beats / rep', note: '2 extra reps. Keep the descent controlled.' },
+      { week: 3, focus: 'Strength',    sets: 4, reps: 10, bpm: 83, cadence: '2 beats / rep', note: 'Add a set this week and feel the difference.' },
+      { week: 4, focus: 'Peak',        sets: 4, reps: 12, bpm: 87, cadence: '2 beats / rep', note: 'Peak power week. Full range, every rep, no shortcuts.' },
+    ],
+  },
+  {
+    id: 'prog-walking',
+    title: 'Walking Tempo Program',
+    movement: 'walking',
+    level: 'Beginner',
+    durationWeeks: 4,
+    description: 'The easiest way to start beat-driven training. Four weeks of guided walks at a rising BPM — builds your cadence awareness and gets you comfortable with the beat before anything else.',
+    expertId: 'expert-sarah',
+    weeks: [
+      { week: 1, focus: 'Foundation',  sets: 3, reps: 10, bpm: 84,  cadence: '1 step / beat', note: '3 sessions of 10 min each. Easy pace — just lock into the beat.' },
+      { week: 2, focus: 'Pace',        sets: 3, reps: 12, bpm: 88,  cadence: '1 step / beat', note: '12 min sessions. The slightly faster BPM will feel natural by day 3.' },
+      { week: 3, focus: 'Distance',    sets: 3, reps: 15, bpm: 90,  cadence: '1 step / beat', note: '15 min sessions at a strong walking pace. Keep your arms relaxed.' },
+      { week: 4, focus: 'Rhythm',      sets: 3, reps: 20, bpm: 95,  cadence: '1 step / beat', note: '20 min sessions. By now the beat should feel automatic — own it.' },
+    ],
+  },
+  {
+    id: 'prog-running',
+    title: 'Running Cadence Program',
+    movement: 'running',
+    level: 'Intermediate',
+    durationWeeks: 6,
+    description: 'Six weeks of BPM-driven runs that progressively raise your cadence from a comfortable jog to a strong tempo run — the metronome keeps your stride rate honest so your pace never drifts.',
+    expertId: 'expert-sarah',
+    weeks: [
+      { week: 1, focus: 'Base',        sets: 2, reps: 15, bpm: 130, cadence: '1 step / beat', note: '2 runs of 15 min. Settle in — 130 BPM is an easy, relaxed jog.' },
+      { week: 2, focus: 'Build',       sets: 2, reps: 20, bpm: 132, cadence: '1 step / beat', note: '20 min runs. A small BPM jump that sharpens your turnover.' },
+      { week: 3, focus: 'Tempo',       sets: 3, reps: 20, bpm: 135, cadence: '1 step / beat', note: '3 runs this week. 135 BPM is where form starts to matter more.' },
+      { week: 4, focus: 'Endurance',   sets: 3, reps: 25, bpm: 138, cadence: '1 step / beat', note: '25 min sessions. Push through the middle miles — stay on the beat.' },
+      { week: 5, focus: 'Speed',       sets: 3, reps: 25, bpm: 140, cadence: '1 step / beat', note: '140 BPM is a solid tempo pace. Keep your breathing steady.' },
+      { week: 6, focus: 'Peak',        sets: 3, reps: 30, bpm: 145, cadence: '1 step / beat', note: '30 min peak runs. If you get here, book a coach — there\'s more to unlock.' },
+    ],
+  },
+];
+
 export const EDUCATIONAL_DATA: EducationalItem[] = [
   {
     id: 'what-is-bpm',

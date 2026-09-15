@@ -13,6 +13,7 @@ import { WorkoutCompletionView } from './views/WorkoutCompletionView';
 import { ExpertsView } from './views/ExpertsView';
 import { PlaygroundView } from './views/PlaygroundView';
 import { MyBeatSpeedView } from './views/MyBeatSpeedView';
+import { ProgramDetailView } from './views/ProgramDetailView';
 
 import type { WorkoutType } from './types';
 
@@ -58,6 +59,8 @@ function App() {
         return <WorkoutsView onNavigate={handleNavigate} />;
       case 'workout-detail':
         return <WorkoutDetailView workoutId={params.id || 'beginner-full-body'} onNavigate={handleNavigate} />;
+      case 'program-detail':
+        return <ProgramDetailView programId={params.id || 'prog-pushup'} onNavigate={handleNavigate} />;
       case 'follow-along':
         return (
           <FollowAlongView

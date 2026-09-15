@@ -4,7 +4,9 @@ import { WORKOUTS_DATA, EDUCATIONAL_DATA, EXPERTS_DATA, PODCAST_DATA } from '../
 import { CertificationBadge, ComingSoonBadge } from '../components/Badges';
 import { BookingModal } from '../components/BookingModal';
 import { Player } from '@remotion/player';
-import { PushupAnimation, SitupAnimation } from '../AnimationPreview';
+import { PushupAnimation, WalkingAnimation, RunningAnimation } from '../AnimationPreview';
+import { PlaygroundEmbed } from '../components/PlaygroundEmbed';
+import { Play, ChevronDown } from 'lucide-react';
 
 interface HomeViewProps {
   onNavigate: (page: PageView, params?: Record<string, string>) => void;
@@ -12,28 +14,62 @@ interface HomeViewProps {
 
 // Defined outside component to prevent re-creation on every render
 const ShowcaseAnimation = () => <PushupAnimation bpm={90} beatsPerRep={4} />;
-// 60fps × (60/90 bpm) × 4 beats/rep × 4 reps = 640 frames
 const SHOWCASE_DURATION_FRAMES = 640;
+
+// Fixed animations for the hero explainer — walking (90 BPM) and running (130 BPM)
+const HeroWalking = () => <WalkingAnimation bpm={90} />;
+const HeroRunning = () => <RunningAnimation bpm={130} beatsPerRep={1} />;
+// 60fps × (60/bpm) × 1 beat/step × 4 steps
+const HERO_WALK_FRAMES = Math.round(60 * (60 / 90) * 1 * 4);
+const HERO_RUN_FRAMES  = Math.round(60 * (60 / 130) * 1 * 4);
 
 export function HomeView({ onNavigate }: HomeViewProps) {
   const featuredWorkout = WORKOUTS_DATA[0];
-  const [heroBpm, setHeroBpm] = useState(90);
   const [homeBookingOpen, setHomeBookingOpen] = useState(false);
-  const heroSitupDuration = Math.round(60 * (60 / heroBpm) * 4 * 4);
-  const heroSliderPct = `${((heroBpm - 60) / 70) * 100}%`;
-  const renderHeroSitup = () => <SitupAnimation bpm={heroBpm} />;
 
   return (
     <div className="page-view home-view">
-      {/* ── Hero — Two-column web layout ── */}
-      <section className="hero-web-layout">
-        {/* Left: copy + controls */}
+
+      {/* ── 1. Video — First impression ── */}
+      <section className="section-container">
+        <div className="home-video-placeholder">
+          <div className="home-video-play-btn">
+            <Play size={36} fill="currentColor" strokeWidth={0} />
+          </div>
+          <div className="home-video-label">
+            <span className="home-video-label-eyebrow">BeatSpeed Training</span>
+            <span className="home-video-label-title">The beat guides every rep — coming soon</span>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Scroll cue ── */}
+      <div className="home-scroll-cue">
+        <span className="home-scroll-cue-text">Find Your Tempo</span>
+        <ChevronDown size={22} className="home-scroll-cue-arrow" strokeWidth={2} />
+      </div>
+
+      {/* ── 2. Playground — Try it right now ── */}
+      <section className="section-container mt-8">
+        <div className="section-header text-center">
+          <span className="apple-eyebrow">Try It Right Now</span>
+          <h1 className="apple-hero-headline">Pick a move. Set your tempo.</h1>
+          <p className="apple-hero-sub max-w-xl mx-auto">
+            No account needed. Choose an exercise, dial in your BPM, and feel what it means to train to the beat.
+          </p>
+        </div>
+        <PlaygroundEmbed autoEnableOnScroll />
+      </section>
+
+      {/* ── 3. Hero — What is this? ── */}
+      <section className="hero-web-layout mt-16">
+        {/* Left: copy */}
         <div className="hero-text-col">
-          <span className="apple-eyebrow">BeatSpeed Training</span>
-          <h1 className="apple-hero-headline">Train to the beat.</h1>
+          <span className="apple-eyebrow">The Concept</span>
+          <h2 className="apple-hero-headline">Train to the beat.</h2>
           <p className="apple-hero-sub">
-            Instead of just listening to music while you exercise, the beat guides
-            the speed of your movement. Find your rhythm and follow along.
+            Whether you're walking, running, or lifting — the beat sets the pace.
+            No guesswork, no drift. Just you and the rhythm.
           </p>
 
           <div className="apple-hero-cta-row mt-8">
@@ -44,42 +80,39 @@ export function HomeView({ onNavigate }: HomeViewProps) {
               See How It Works
             </button>
           </div>
-
-          {/* BPM + slider lives in the text column */}
-          <div className="hero-situp-bpm mt-10">
-            <span className="hero-situp-bpm-num">{heroBpm}</span>
-            <span className="hero-situp-bpm-unit">BPM</span>
-          </div>
-          <div className="hero-situp-controls mt-3">
-            <button className="hero-bpm-step" onClick={() => setHeroBpm(b => Math.max(60, b - 5))}>−5</button>
-            <input
-              type="range"
-              min={60}
-              max={130}
-              value={heroBpm}
-              onChange={e => setHeroBpm(Number(e.target.value))}
-              className="hero-bpm-slider"
-              style={{ '--pct': heroSliderPct } as React.CSSProperties}
-            />
-            <button className="hero-bpm-step" onClick={() => setHeroBpm(b => Math.min(130, b + 5))}>+5</button>
-          </div>
         </div>
 
-        {/* Right: animation only */}
+        {/* Right: walking + running side by side */}
         <div className="hero-anim-col">
-          <div className="hero-situp-player">
-            <Player
-              key={`hero-situp-${heroBpm}`}
-              component={renderHeroSitup}
-              durationInFrames={heroSitupDuration}
-              compositionWidth={1080}
-              compositionHeight={1920}
-              fps={60}
-              autoPlay
-              loop
-              acknowledgeRemotionLicense
-              style={{ width: '100%', height: '100%' }}
-            />
+          <div className="hero-dual-player-pair">
+            <div className="hero-dual-bezel">
+              <Player
+                component={HeroWalking}
+                durationInFrames={HERO_WALK_FRAMES}
+                compositionWidth={1080}
+                compositionHeight={1920}
+                fps={60}
+                autoPlay
+                loop
+                acknowledgeRemotionLicense
+                style={{ width: '100%', height: '100%' }}
+              />
+              <span className="hero-dual-label">Walking · 90 BPM</span>
+            </div>
+            <div className="hero-dual-bezel">
+              <Player
+                component={HeroRunning}
+                durationInFrames={HERO_RUN_FRAMES}
+                compositionWidth={1080}
+                compositionHeight={1920}
+                fps={60}
+                autoPlay
+                loop
+                acknowledgeRemotionLicense
+                style={{ width: '100%', height: '100%' }}
+              />
+              <span className="hero-dual-label">Running · 130 BPM</span>
+            </div>
           </div>
         </div>
       </section>
@@ -122,16 +155,16 @@ export function HomeView({ onNavigate }: HomeViewProps) {
       <section className="section-container mt-16">
         <div className="showcase-grid">
           <div className="showcase-text-side">
-            <span className="apple-eyebrow">Live Demo</span>
-            <h2 className="section-headline">The beat guides each rep.</h2>
+            <span className="apple-eyebrow">Full Workouts</span>
+            <h2 className="section-headline">Structure meets rhythm.</h2>
             <p className="showcase-body">
-              4 beats down. 4 beats up. The metronome keeps your pace honest — no rushing, no slowing down mid-set.
+              Real workouts with guided sets, rest timers, and a metronome that never lets your pace slip — whether you're a beginner or pushing hard.
             </p>
             <button
               className="btn-apple-pill-primary mt-6"
               onClick={() => onNavigate('workouts')}
             >
-              Start a Workout
+              Browse Workouts
             </button>
           </div>
 

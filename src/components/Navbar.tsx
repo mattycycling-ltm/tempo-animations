@@ -5,6 +5,7 @@ export type PageView =
   | 'learn'
   | 'workouts'
   | 'workout-detail'
+  | 'program-detail'
   | 'follow-along'
   | 'experts'
   | 'playground'

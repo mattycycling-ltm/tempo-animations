@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import type { PageView } from '../components/Navbar';
-import { WORKOUTS_DATA } from '../data/mockData';
+import { WORKOUTS_DATA, PROGRAMS_DATA } from '../data/mockData';
 import { WorkoutCard } from '../components/WorkoutCard';
+import { ProgramCard } from '../components/ProgramCard';
 
 interface WorkoutsViewProps {
   onNavigate: (page: PageView, params?: Record<string, string>) => void;
@@ -55,8 +56,38 @@ export function WorkoutsView({ onNavigate }: WorkoutsViewProps) {
         </div>
       </section>
 
+      {/* ── Progressive Programs Band ── */}
+      <section className="section-container mt-12">
+        <div className="programs-band-header">
+          <div>
+            <span className="apple-eyebrow">Single-Movement Programs</span>
+            <h2 className="section-headline programs-band-headline">Progressive Programs</h2>
+            <p className="programs-band-sub">
+              Pick one movement. Follow a 4–6 week BPM-guided build. Book a coach when you're ready to go further.
+            </p>
+          </div>
+          <button
+            className="btn-apple-pill-secondary btn-sm programs-band-see-all"
+            onClick={() => onNavigate('experts')}
+          >
+            Work with a Coach →
+          </button>
+        </div>
+        <div className="programs-band-grid mt-6">
+          {PROGRAMS_DATA.map(program => (
+            <ProgramCard key={program.id} program={program} onNavigate={onNavigate} />
+          ))}
+        </div>
+      </section>
+
       {/* ── Grid ── */}
       <section className="section-container mt-12">
+        <div className="programs-library-divider">
+          <span className="apple-eyebrow">Full Workout Library</span>
+          <h2 className="section-headline">Multi-exercise sessions.</h2>
+        </div>
+      </section>
+      <section className="section-container mt-4">
         <div className="workouts-grid">
           {filteredWorkouts.length > 0 ? (
             filteredWorkouts.map((workout) => (

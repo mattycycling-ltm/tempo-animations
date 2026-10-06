@@ -26,21 +26,41 @@ const HERO_RUN_FRAMES  = Math.round(60 * (60 / 130) * 1 * 4);
 export function HomeView({ onNavigate }: HomeViewProps) {
   const featuredWorkout = WORKOUTS_DATA[0];
   const [homeBookingOpen, setHomeBookingOpen] = useState(false);
+  const [introPlaying, setIntroPlaying] = useState(false);
 
   return (
     <div className="page-view home-view">
 
       {/* ── 1. Video — First impression ── */}
       <section className="section-container">
-        <div className="home-video-placeholder">
-          <div className="home-video-play-btn">
-            <Play size={36} fill="currentColor" strokeWidth={0} />
+        {introPlaying ? (
+          <div className="home-video-placeholder home-video-player">
+            <video
+              className="home-video-el"
+              src="/videos/beatspeed-intro.mp4"
+              poster="/videos/beatspeed-intro-poster.jpg"
+              controls
+              autoPlay
+              playsInline
+            />
           </div>
-          <div className="home-video-label">
-            <span className="home-video-label-eyebrow">BeatSpeed Training</span>
-            <span className="home-video-label-title">The beat guides every rep — coming soon</span>
-          </div>
-        </div>
+        ) : (
+          <button
+            type="button"
+            className="home-video-placeholder home-video-poster"
+            style={{ backgroundImage: 'url(/videos/beatspeed-intro-poster.jpg)' }}
+            onClick={() => setIntroPlaying(true)}
+            aria-label="Play the BeatSpeed Training intro video"
+          >
+            <div className="home-video-play-btn">
+              <Play size={36} fill="currentColor" strokeWidth={0} />
+            </div>
+            <div className="home-video-label">
+              <span className="home-video-label-eyebrow">BeatSpeed Training</span>
+              <span className="home-video-label-title">The beat guides every rep</span>
+            </div>
+          </button>
+        )}
       </section>
 
       {/* ── Scroll cue ── */}

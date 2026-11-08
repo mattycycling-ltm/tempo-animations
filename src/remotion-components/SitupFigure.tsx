@@ -77,9 +77,8 @@ export const SitupFigure: React.FC<{
       <svg 
         viewBox="-60 -15 270 200" 
         width="100%" 
-        height="auto" 
         overflow="visible"
-        style={{ filter: `drop-shadow(0 0 ${glowAmount}px #00ffcc)` }}
+        style={{ height: 'auto', filter: `drop-shadow(0 0 ${glowAmount}px #00ffcc)` }}
       >
         {/* Ground */}
         <line x1="10" y1="150" x2="170" y2="150" stroke="#333" strokeWidth="2" />

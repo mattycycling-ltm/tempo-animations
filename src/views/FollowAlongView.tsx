@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useMemo } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import type { PageView } from '../components/Navbar';
 import type { WorkoutType, BurpeeVariant } from '../types';
 import type { ExpertData } from '../data/mockData';
@@ -79,10 +79,8 @@ export function FollowAlongView({
     fps: FPS,
   });
 
-  const durationInFrames = useMemo(() => {
-    const framesPerBeat = FPS * (60 / bpm);
-    return Math.round(framesPerBeat * effectiveBeatsPerRep * REPS_TO_SHOW);
-  }, [bpm, effectiveBeatsPerRep]);
+  const framesPerBeat = FPS * (60 / bpm);
+  const durationInFrames = Math.round(framesPerBeat * effectiveBeatsPerRep * REPS_TO_SHOW);
 
   const renderAnimation = () => {
     switch (workoutType) {

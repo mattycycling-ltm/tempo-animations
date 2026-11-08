@@ -1,43 +1,67 @@
-# Tempo Animations
+# BeatSpeed Training
 
-BPM-synced workout animations for YouTube overlay videos. Each exercise is rendered as a procedural SVG stick figure that loops perfectly in time with any given tempo.
+An educational training site built around BPM-synced workout animations. Visitors learn what BeatSpeed Training is, browse workouts and programs reviewed by ITC experts, and train along to a metronome-driven animated figure. The product spec lives in `BeatSpeed_Training_Website_Build_Spec.md`; design specs and implementation plans live in `docs/superpowers/`.
 
 ## Quick Start
 
 ```bash
 npm install
 npm run dev       # → http://localhost:5173
-npm run build     # production build → dist/
+npm run build     # type-check + production build → dist/
 npm run preview   # preview production build
 npm run lint      # oxlint
 ```
+
+Deployed as a static site on Cloudflare Pages (`dist/`). There is no backend.
 
 ## Stack
 
 - **React 19** + **TypeScript 6** + **Vite 8**
 - **Remotion Player 4** — renders frame-accurate 1080×1920 compositions inline
 - **Web Audio API** — metronome with lookahead scheduling (no drift)
-- **OxLint** — linting with React hooks rules
+- **OxLint** — linting with React hooks / React Compiler rules
+
+## Pages
+
+Routing is a single `useState` in `App.tsx`, synced to the URL with `?page=` (no router library, no path routing).
+
+| `page` | View | Notes |
+|---|---|---|
+| `home` (default) | `HomeView` | Hero + intro video, how it works, live demo, featured workout, learn cards, experts, podcast, MyBeatSpeed teaser |
+| `learn` | `LearnView` | BPM, rhythm, pace education |
+| `workouts` | `WorkoutsView` | Level / category filters, workouts + progressive programs |
+| `workout-detail` | `WorkoutDetailView` | Needs `id` (e.g. `beginner-full-body`) |
+| `program-detail` | `ProgramDetailView` | Needs `id` (e.g. `prog-pushup`) |
+| `follow-along` | `FollowAlongView` | The workout player — metronome, animation, timer, prev/next. Hides navbar + footer |
+| `completion` | `WorkoutCompletionView` | Post-workout summary |
+| `experts` | `ExpertsView` | Expert cards, profile modal, booking modal |
+| `playground` | `PlaygroundView` | Free-form: any exercise at any BPM |
+| `mybeatspeed` | `MyBeatSpeedView` | Coming-soon placeholder |
+| `legal` | `LegalView` | Privacy / terms / contact, chosen with `section` (placeholder copy) |
 
 ## URL Parameters
 
-The app reads URL query params for external control. All are optional:
+| Param | Values | Description |
+|---|---|---|
+| `page` | see table above | Which page to show |
+| `id` / `workoutId` | workout or program id from `mockData.ts` | Detail pages and follow-along |
+| `workout` | `pushups`, `pullups`, `abs`, `dips`, `burpees`, `running`, `walking`, `jumprope` | Exercise animation. Without `page`, opens follow-along |
+| `bpm` | number | Starting tempo (follow-along defaults to 80) |
+| `section` | `privacy`, `terms`, `contact` | Legal page section |
 
-| Param | Values | Default | Description |
-|---|---|---|---|
-| `workout` | `pushups`, `pullups`, `abs`, `dips`, `burpees`, `running`, `walking`, `jumprope` | `pushups` | Which exercise to display |
-| `bpm` | `50`–`200` | Per-exercise default | Tempo in beats per minute |
-| `beats` | `1`, `2`, `4` | Per-exercise default | Beats per rep (pushups: 2 or 4, running: 1 or 2) |
-| `variant` | `SIMPLE`, `MODERATE`, `FULL` | `FULL` | Burpee complexity variant |
-| `metronome` | `on` | off | Enable audio metronome tick |
-| `controls` | `false` | visible | Hide the sidebar settings panel |
+**Examples:** `?page=workout-detail&id=pushup-power` · `?workout=dips&bpm=120`
 
-**Example:** `?workout=dips&bpm=120&metronome=on&controls=false`
+## Data
+
+All content is static mock data in `src/data/mockData.ts`: `WORKOUTS_DATA`, `PROGRAMS_DATA`, `EXPERTS_DATA`, `EDUCATIONAL_DATA`, `PODCAST_DATA`. Expert photos are stock placeholders, podcasts have no audio yet, and the booking form only simulates a submit.
 
 ## Architecture
 
 ```
-App.tsx                        ← UI controls + Remotion <Player>
+App.tsx                        ← page state + URL sync
+  ├── components/              ← Navbar, Footer, cards, badges, BookingModal, PlaygroundEmbed
+  ├── views/                   ← one file per page
+  ├── data/mockData.ts         ← all site content
   ├── useMetronome.ts          ← Web Audio metronome hook
   └── AnimationPreview.tsx     ← Animation compositions
         └── remotion-components/
@@ -117,10 +141,11 @@ For AI-generated video overlays (experimental):
    };
    ```
 
-3. Register in `App.tsx`:
+3. Register it:
    - Add to the `WorkoutType` union in `src/types.ts`
-   - Add config entry to the `WORKOUTS` array
-   - Add the `case` in `renderAnimation()`
+   - Add an entry to the `EXERCISES` array and a `case` in `renderAnimation()` in `src/components/PlaygroundEmbed.tsx`
+   - Add the same `case` in `renderAnimation()` in `src/views/FollowAlongView.tsx`
+   - Add an icon in `src/components/exerciseIcons.tsx`
 
 ## TypeScript Notes
 

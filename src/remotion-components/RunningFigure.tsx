@@ -129,7 +129,7 @@ export const RunningFigure: React.FC<{
         zIndex: 4,
       }}
     >
-      <svg viewBox={FIGURE_VIEWBOX} width="100%" height="auto" overflow="visible">
+      <svg viewBox={FIGURE_VIEWBOX} width="100%" style={{ height: 'auto' }} overflow="visible">
         {/* Ground */}
         <line x1="20" y1={GROUND_Y} x2="160" y2={GROUND_Y} stroke="#333" strokeWidth="2" />
 

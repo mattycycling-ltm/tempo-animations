@@ -3579,3 +3579,33 @@ body {
   gap: 0.75rem;
   flex-shrink: 0;
 }
+
+/* ── Legal & Info page ── */
+.legal-section {
+  max-width: 720px;
+  margin: 3rem auto 0;
+  padding: 2rem;
+  border: 1px solid var(--apple-border);
+  border-radius: 20px;
+  background: var(--apple-card);
+  scroll-margin-top: 88px;
+}
+.legal-heading {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--apple-text-primary);
+  margin: 0 0 0.75rem;
+}
+.legal-body {
+  color: var(--apple-text-secondary);
+  line-height: 1.6;
+  margin: 0;
+}
+.legal-pending {
+  margin: 1rem 0 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--apple-accent);
+}

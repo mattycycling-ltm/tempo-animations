@@ -14,6 +14,7 @@ import { ExpertsView } from './views/ExpertsView';
 import { PlaygroundView } from './views/PlaygroundView';
 import { MyBeatSpeedView } from './views/MyBeatSpeedView';
 import { ProgramDetailView } from './views/ProgramDetailView';
+import { LegalView, type LegalSection } from './views/LegalView';
 
 import type { WorkoutType } from './types';
 
@@ -36,6 +37,8 @@ function App() {
     if (workoutParam) paramObj.workout = workoutParam;
     if (bpmParam) paramObj.bpm = bpmParam;
     if (workoutIdParam) paramObj.id = workoutIdParam;
+    const sectionParam = urlParams.get('section');
+    if (sectionParam) paramObj.section = sectionParam;
     return paramObj;
   });
 
@@ -84,6 +87,8 @@ function App() {
         return <ExpertsView onNavigate={handleNavigate} />;
       case 'playground':
         return <PlaygroundView onNavigate={handleNavigate} />;
+      case 'legal':
+        return <LegalView section={params.section as LegalSection | undefined} onNavigate={handleNavigate} />;
       case 'mybeatspeed':
         return <MyBeatSpeedView onNavigate={handleNavigate} />;
       case 'home':

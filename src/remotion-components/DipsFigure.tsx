@@ -116,9 +116,8 @@ export const DipsFigure: React.FC<{
       <svg 
         viewBox={FIGURE_VIEWBOX} 
         width="100%" 
-        height="auto" 
         overflow="visible"
-        style={{ filter: `drop-shadow(0 0 ${glowAmount}px #00ffcc)` }}
+        style={{ height: 'auto', filter: `drop-shadow(0 0 ${glowAmount}px #00ffcc)` }}
       >
         {/* Dip bar station (Parallel bars) */}
         {/* Support post */}

@@ -1,7 +1,7 @@
 import type { PageView } from './Navbar';
 
 interface FooterProps {
-  onNavigate: (page: PageView) => void;
+  onNavigate: (page: PageView, params?: Record<string, string>) => void;
 }
 
 export function Footer({ onNavigate }: FooterProps) {
@@ -40,9 +40,9 @@ export function Footer({ onNavigate }: FooterProps) {
         <div className="footer-nav-col">
           <p className="footer-heading">Legal & Info</p>
           <ul>
-            <li><a href="#privacy" onClick={(e) => e.preventDefault()}>Privacy Policy</a></li>
-            <li><a href="#terms" onClick={(e) => e.preventDefault()}>Terms of Service</a></li>
-            <li><a href="#contact" onClick={(e) => e.preventDefault()}>Contact & Support</a></li>
+            <li><button onClick={() => onNavigate('legal', { section: 'privacy' })}>Privacy Policy</button></li>
+            <li><button onClick={() => onNavigate('legal', { section: 'terms' })}>Terms of Service</button></li>
+            <li><button onClick={() => onNavigate('legal', { section: 'contact' })}>Contact & Support</button></li>
           </ul>
         </div>
       </div>

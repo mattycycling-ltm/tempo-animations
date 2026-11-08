@@ -112,9 +112,8 @@ export const PushupFigure: React.FC<{
       <svg 
         viewBox="0 100 180 120" 
         width="100%" 
-        height="auto" 
         overflow="visible"
-        style={{ filter: `drop-shadow(0 0 ${glowAmount}px #00ffcc)` }}
+        style={{ height: 'auto', filter: `drop-shadow(0 0 ${glowAmount}px #00ffcc)` }}
       >
         {/* Ground */}
         <line x1="20" y1="200" x2="160" y2="200" stroke="#333" strokeWidth="2" />

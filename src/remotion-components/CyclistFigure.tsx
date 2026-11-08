@@ -90,7 +90,7 @@ export const CyclistFigure: React.FC<{ bpm: number }> = ({ bpm }) => {
         zIndex: 4,
       }}
     >
-      <svg viewBox="40 -30 220 250" width="100%" height="auto" overflow="visible">
+      <svg viewBox="40 -30 220 250" width="100%" style={{ height: 'auto' }} overflow="visible">
         {/* ── BICYCLE FRAME (Static, dark gray) ── */}
         {/* Wheels outline (partial view in box) */}
         <circle cx={cx - 100} cy={cy} r={65} fill="none" stroke="#222" strokeWidth={3} />

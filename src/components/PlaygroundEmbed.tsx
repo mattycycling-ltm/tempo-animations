@@ -1,4 +1,4 @@
-import { useState, useRef, useMemo, useEffect } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Player, type PlayerRef } from '@remotion/player';
 import { useMetronome } from '../useMetronome';
 import type { WorkoutType, BurpeeVariant } from '../types';
@@ -80,10 +80,8 @@ export function PlaygroundEmbed({ autoEnableOnScroll = false }: PlaygroundEmbedP
     workoutType === 'running' ? runningBeats :
     currentExercise.beatsPerRep;
 
-  const durationInFrames = useMemo(() => {
-    const framesPerBeat = FPS * (60 / currentBpm);
-    return Math.round(framesPerBeat * effectiveBeatsPerRep * REPS_TO_SHOW);
-  }, [currentBpm, effectiveBeatsPerRep]);
+  const framesPerBeat = FPS * (60 / currentBpm);
+  const durationInFrames = Math.round(framesPerBeat * effectiveBeatsPerRep * REPS_TO_SHOW);
 
   useMetronome({
     bpm: currentBpm,

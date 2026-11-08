@@ -10,6 +10,7 @@ export type PageView =
   | 'experts'
   | 'playground'
   | 'mybeatspeed'
+  | 'legal'
   | 'completion';
 
 interface NavbarProps {

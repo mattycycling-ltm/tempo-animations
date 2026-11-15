@@ -15,7 +15,7 @@ import {
   SW_ARM,
   C_BODY,
   C_BACK,
-  C_ACCENT,
+  useFigureTheme,
 } from "./figureConstants";
 
 const rad = (d: number) => (d * Math.PI) / 180;
@@ -26,6 +26,7 @@ export const JumpropeFigure: React.FC<{
   top?: string | number;
 }> = ({ startFrame, bpm, top = "10%" }) => {
   const frame = useCurrentFrame();
+  const theme = useFigureTheme();
   const { fps } = useVideoConfig();
 
   // 1 jump cycle = 1 beat (standard jump rope tempo)
@@ -134,7 +135,7 @@ export const JumpropeFigure: React.FC<{
           C ${cpHandAX} ${cpHandAY}, ${cpRope1X} ${cpRope1Y}, ${ropeX} ${ropeY} 
           C ${cpRope2X} ${cpRope2Y}, ${cpHandBX} ${cpHandBY}, ${handBX} ${handBY}`}
       fill="none"
-      stroke={C_ACCENT}
+      stroke={theme.accent}
       strokeWidth="3.5"
       strokeLinecap="round"
       opacity={0.9}

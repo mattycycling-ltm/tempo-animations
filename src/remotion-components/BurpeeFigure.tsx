@@ -13,6 +13,7 @@ import {
   SW_ARM,
   C_BODY,
   C_BACK,
+  useFigureTheme,
 } from "./figureConstants";
 import { solveIK } from "./kinematics";
 
@@ -30,6 +31,7 @@ export const BurpeeFigure: React.FC<{
   variant = "FULL",
 }) => {
   const frame = useCurrentFrame();
+  const theme = useFigureTheme();
   const { fps } = useVideoConfig();
 
   // 1 burpee = 8 beats (8-count bodybuilder burpee)
@@ -145,7 +147,7 @@ export const BurpeeFigure: React.FC<{
   const bodyColor = interpolateColors(
     progress,
     [0, 0.78, glowPeak, 1],
-    [C_BODY, C_BODY, "#00ffcc", C_BODY]
+    [C_BODY, C_BODY, theme.glow, C_BODY]
   );
   
   const glowAmount = interpolate(progress, [0, 0.78, glowPeak, 1], [0, 0, 16, 0]);
@@ -165,7 +167,7 @@ export const BurpeeFigure: React.FC<{
         viewBox={FIGURE_VIEWBOX} 
         width="100%" 
         overflow="visible"
-        style={{ height: 'auto', filter: `drop-shadow(0 0 ${glowAmount}px #00ffcc)` }}
+        style={{ height: 'auto', filter: `drop-shadow(0 0 ${glowAmount}px ${theme.glow})` }}
       >
         {/* Ground */}
         <line x1="20" y1={GROUND_Y} x2="160" y2={GROUND_Y} stroke="#333" strokeWidth="2" />

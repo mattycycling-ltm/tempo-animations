@@ -9,7 +9,7 @@ import {
   SW_TORSO,
   C_BODY,
   C_BACK,
-  C_ACCENT,
+  useFigureTheme,
 } from "./figureConstants";
 import { solveIK } from "./kinematics";
 
@@ -19,6 +19,7 @@ export const DipsFigure: React.FC<{
   top?: string | number;
 }> = ({ startFrame, bpm, top = "10%" }) => {
   const frame = useCurrentFrame();
+  const theme = useFigureTheme();
   const { fps } = useVideoConfig();
 
   // 1 rep = 2 beats
@@ -97,7 +98,7 @@ export const DipsFigure: React.FC<{
   const bodyColor = interpolateColors(
     progress,
     [0, 0.8, 0.95, 1],
-    [C_BODY, C_BODY, "#00ffcc", C_BODY]
+    [C_BODY, C_BODY, theme.glow, C_BODY]
   );
   
   const glowAmount = interpolate(progress, [0, 0.8, 0.95, 1], [0, 0, 16, 0]);
@@ -117,7 +118,7 @@ export const DipsFigure: React.FC<{
         viewBox={FIGURE_VIEWBOX} 
         width="100%" 
         overflow="visible"
-        style={{ height: 'auto', filter: `drop-shadow(0 0 ${glowAmount}px #00ffcc)` }}
+        style={{ height: 'auto', filter: `drop-shadow(0 0 ${glowAmount}px ${theme.glow})` }}
       >
         {/* Dip bar station (Parallel bars) */}
         {/* Support post */}
@@ -148,7 +149,7 @@ export const DipsFigure: React.FC<{
         {/* Front Arm (full opacity) */}
         <line x1={shoulderX} y1={shoulderY} x2={elbowX} y2={elbowY} stroke={bodyColor} strokeWidth={SW_ARM} strokeLinecap="round" />
         <line x1={elbowX} y1={elbowY} x2={handX} y2={handY} stroke={bodyColor} strokeWidth={SW_ARM} strokeLinecap="round" />
-        <circle cx={handX} cy={handY} r={5} fill={C_ACCENT} />
+        <circle cx={handX} cy={handY} r={5} fill={theme.accent} />
       </svg>
     </div>
   );

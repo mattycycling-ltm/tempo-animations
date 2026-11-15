@@ -8,7 +8,8 @@ import {
   HEAD_R,
   THIGH, SHIN,
   SW_LIMB, SW_ARM, SW_TORSO,
-  C_BODY, C_BACK, C_ACCENT,
+  C_BODY, C_BACK,
+  useFigureTheme,
 } from "./figureConstants";
 import { solveIK } from "./kinematics";
 
@@ -18,6 +19,7 @@ export const PullupFigure: React.FC<{
   top?: string | number;
 }> = ({ startFrame, bpm, top = "10%" }) => {
   const frame = useCurrentFrame();
+  const theme = useFigureTheme();
   const { fps } = useVideoConfig();
 
   // 1 rep = 4 beats
@@ -74,7 +76,7 @@ export const PullupFigure: React.FC<{
   const bodyColor = interpolateColors(
     progress,
     [0.35, 0.5, 0.65],
-    [C_BODY, "#00ffcc", C_BODY]
+    [C_BODY, theme.glow, C_BODY]
   );
   
   const glowAmount = interpolate(progress, [0.35, 0.5, 0.65], [0, 16, 0]);
@@ -94,7 +96,7 @@ export const PullupFigure: React.FC<{
         viewBox={FIGURE_VIEWBOX} 
         width="100%" 
         overflow="visible"
-        style={{ height: 'auto', filter: `drop-shadow(0 0 ${glowAmount}px #00ffcc)` }}
+        style={{ height: 'auto', filter: `drop-shadow(0 0 ${glowAmount}px ${theme.glow})` }}
       >
 
         {/* Bar */}
@@ -124,8 +126,8 @@ export const PullupFigure: React.FC<{
         </g>
 
         {/* Grip dots — fixed on bar */}
-        <circle cx="55"  cy="20" r="5" fill={C_ACCENT} />
-        <circle cx="125" cy="20" r="5" fill={C_ACCENT} />
+        <circle cx="55"  cy="20" r="5" fill={theme.accent} />
+        <circle cx="125" cy="20" r="5" fill={theme.accent} />
 
       </svg>
     </div>

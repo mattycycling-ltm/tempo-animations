@@ -1,3 +1,5 @@
+import { createContext, useContext } from "react";
+
 // ─── Shared figure constants ──────────────────────────────────────────────────
 // All workout figures must import from here to stay visually consistent.
 //
@@ -34,6 +36,19 @@ export const SW_ARM   = 6;
 export const C_BODY   = "#f5f1ea";  // main body / front limbs
 export const C_BACK   = "#777";     // back/secondary limbs
 export const C_ACCENT = "#ff2e2e";  // accent (grip dots, highlights)
+export const C_GLOW   = "#00ffcc";  // rep-completion glow
+
+// ─── Theme override ───────────────────────────────────────────────────────────
+// Figures read accent/glow from this context. The default keeps the original
+// YouTube-overlay look; a host (e.g. the MyBeatSpeed guide page) can wrap a
+// composition in <FigureThemeContext.Provider> to recolor without forking.
+export interface FigureTheme {
+  accent: string;
+  glow: string;
+}
+export const DEFAULT_FIGURE_THEME: FigureTheme = { accent: C_ACCENT, glow: C_GLOW };
+export const FigureThemeContext = createContext<FigureTheme>(DEFAULT_FIGURE_THEME);
+export const useFigureTheme = () => useContext(FigureThemeContext);
 
 // ─── Base interface for figure components ─────────────────────────────────────
 // All figure components should accept at least these props.

@@ -3,11 +3,11 @@ import { Easing, interpolate, interpolateColors, useCurrentFrame, useVideoConfig
 import {
   C_BODY,
   C_BACK,
-  C_ACCENT,
   SW_TORSO,
   SW_LIMB,
   SW_ARM,
   FIGURE_WIDTH,
+  useFigureTheme,
 } from "./figureConstants";
 
 export const SitupFigure: React.FC<{
@@ -16,6 +16,7 @@ export const SitupFigure: React.FC<{
   top?: string | number;
 }> = ({ startFrame, bpm, top = "10%" }) => {
   const frame = useCurrentFrame();
+  const theme = useFigureTheme();
   const { fps } = useVideoConfig();
 
   // 1 rep = 4 beats
@@ -58,7 +59,7 @@ export const SitupFigure: React.FC<{
   const bodyColor = interpolateColors(
     progress,
     [0, 0.05, 0.95, 1],
-    ["#00ffcc", C_BODY, C_BODY, "#00ffcc"]
+    [theme.glow, C_BODY, C_BODY, theme.glow]
   );
   
   const glowAmount = interpolate(progress, [0, 0.05, 0.95, 1], [16, 0, 0, 16]);
@@ -78,7 +79,7 @@ export const SitupFigure: React.FC<{
         viewBox="-60 -15 270 200" 
         width="100%" 
         overflow="visible"
-        style={{ height: 'auto', filter: `drop-shadow(0 0 ${glowAmount}px #00ffcc)` }}
+        style={{ height: 'auto', filter: `drop-shadow(0 0 ${glowAmount}px ${theme.glow})` }}
       >
         {/* Ground */}
         <line x1="10" y1="150" x2="170" y2="150" stroke="#333" strokeWidth="2" />
@@ -104,7 +105,7 @@ export const SitupFigure: React.FC<{
           strokeLinecap="round"
           strokeLinejoin="round"
         />
-        <circle cx="40" cy="140" r="5" fill={C_ACCENT} />
+        <circle cx="40" cy="140" r="5" fill={theme.accent} />
 
         {/* Rotating upper body group */}
         <g
@@ -171,7 +172,7 @@ export const SitupFigure: React.FC<{
             strokeWidth={SW_ARM}
             strokeLinecap="round"
           />
-          <circle cx="25" cy="87" r="4" fill={C_ACCENT} />
+          <circle cx="25" cy="87" r="4" fill={theme.accent} />
         </g>
       </svg>
     </div>

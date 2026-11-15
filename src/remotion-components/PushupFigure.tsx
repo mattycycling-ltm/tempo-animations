@@ -8,9 +8,9 @@ import {
   SW_TORSO,
   C_BODY,
   C_BACK,
-  C_ACCENT,
   UA,
   FA,
+  useFigureTheme,
 } from "./figureConstants";
 import { solveIK } from "./kinematics";
 
@@ -21,6 +21,7 @@ export const PushupFigure: React.FC<{
   top?: string | number;
 }> = ({ startFrame, bpm, beatsPerRep = 4, top = "10%" }) => {
   const frame = useCurrentFrame();
+  const theme = useFigureTheme();
   const { fps } = useVideoConfig();
 
   const beatFrames = fps * (60 / bpm);
@@ -93,7 +94,7 @@ export const PushupFigure: React.FC<{
   const bodyColor = interpolateColors(
     progress,
     [0, 0.8, 0.9, 1],
-    [C_BODY, C_BODY, "#00ffcc", C_BODY]
+    [C_BODY, C_BODY, theme.glow, C_BODY]
   );
   
   const glowAmount = interpolate(progress, [0, 0.8, 0.9, 1], [0, 0, 16, 0]);
@@ -113,7 +114,7 @@ export const PushupFigure: React.FC<{
         viewBox="0 100 180 120" 
         width="100%" 
         overflow="visible"
-        style={{ height: 'auto', filter: `drop-shadow(0 0 ${glowAmount}px #00ffcc)` }}
+        style={{ height: 'auto', filter: `drop-shadow(0 0 ${glowAmount}px ${theme.glow})` }}
       >
         {/* Ground */}
         <line x1="20" y1="200" x2="160" y2="200" stroke="#333" strokeWidth="2" />
@@ -204,8 +205,8 @@ export const PushupFigure: React.FC<{
         <circle cx={headCX} cy={headCY} r={HEAD_R} fill={bodyColor} />
 
         {/* Toe anchor points (Accent colored) */}
-        <circle cx={toeX} cy={toeY} r={5} fill={C_ACCENT} />
-        <circle cx={toeBX} cy={toeBY} r={5} fill={C_ACCENT} opacity={0.6} />
+        <circle cx={toeX} cy={toeY} r={5} fill={theme.accent} />
+        <circle cx={toeBX} cy={toeBY} r={5} fill={theme.accent} opacity={0.6} />
       </svg>
     </div>
   );

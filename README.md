@@ -22,28 +22,32 @@ Static site (`dist/`) — deploy anywhere (currently Cloudflare Pages) and point
 
 | Section | What it does |
 |---|---|
+| Top bar | Sticky; shows "Step N of 5" and a 5-part progress bar as you scroll |
 | Intro + video | "Train to the beat." and the 1-minute intro video (tap to play) |
-| Steps overview | Five big tappable rows that jump to each step |
-| 1 · Music has a beat | A pulsing 1-2-3-4 count at 60 BPM, with a "Hear the beat" button |
-| 2 · Move on the beat | Pick one of 8 workouts, watch it move, see each beat light up, change speed, optional beat sound |
-| 3 · The beat sets your speed | Slow / Steady / Fast (70 / 90 / 110 BPM) compared side by side |
-| 4 · Find your pace | Too hard → Slower, just right → stay, too easy → Faster |
+| Steps overview | Five big tappable rows that jump to each step, plus "Start with step 1" |
+| 1 · Music has a beat | A pulsing 1-2-3-4 count at 60 BPM, "Hear the beat", and a **tap-along pad** that says *On the beat / A little early / A little late* (4 in a row = success) |
+| 2 · Move on the beat | Pick one of 8 workouts (grid or ‹ › arrows), watch it move, see each beat light up, change speed without the figure jumping, optional beat sound |
+| 3 · The beat sets your speed | Slow / Steady / Fast (70 / 90 / 110 BPM): tap a row to hear it |
+| 4 · Find your pace | **Pace finder**: march in place to a beat, answer Too hard / Just right / Too easy until it fits |
 | 5 · Stay safe | Form first, stop if unwell, check with a doctor |
 | MyBeatSpeed | Bring the beat to your own music |
 
-The Step 2 demo (`ExerciseDemo.tsx`, with Remotion) is lazy-loaded so the top of the page appears immediately.
+Every step ends with a big "Next: step N" button. Sections fade in as they scroll into view.
+
+**Smoothness rules:** only one beat sound plays at a time (starting one stops the others and pauses the video); every beat and animation pauses when it is off screen or the app is in the background; clicks are scheduled on the Web Audio clock so they stay exact; `prefers-reduced-motion` turns off movement effects. The Step 2 demo (`ExerciseDemo.tsx`, with Remotion) is lazy-loaded so the top of the page appears immediately.
 
 ### Files
 
 ```
 src/guide/
-  GuidePage.tsx        ← the page
-  ExerciseDemo.tsx     ← Step 2: picker, Remotion Player, beat count, speed, sound
+  GuidePage.tsx        ← the page: top bar, steps, next buttons, scroll reveal
+  BeatParts.tsx        ← Step 1 tap-along, Step 3 speeds, Step 4 pace finder
+  ExerciseDemo.tsx     ← Step 2: picker, Remotion Player, beat count, speed, sound (locked to the Player's frames)
   DemoComposition.tsx  ← figure-only composition (no HUD text), MyBeatSpeed colors
   exercises.ts         ← the 8 workouts: beat words, speed ranges, framing
-  useBeatClock.ts      ← Step 1 beat clock + click sound
+  useBeatClock.ts      ← beat clock + tap timing, useInView, smooth scroll helper
+  beatAudio.ts         ← shared AudioContext, scheduled clicks, one-sound-at-a-time, page visibility
   guide.css            ← all styles and brand tokens
-src/useMetronome.ts    ← Web Audio metronome synced to the Player (Step 2 sound)
 src/remotion-components/ ← the stick-figure animation engine (shared with YouTube renders)
 public/videos/beatspeed-intro-720.mp4  ← intro video used by the page (3 MB, 720p)
 public/mbs-mark.png    ← MyBeatSpeed logo mark

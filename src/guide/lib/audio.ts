@@ -1,8 +1,8 @@
 import { useSyncExternalStore } from 'react';
 
-/* ── Audio ────────────────────────────────────────────────────────────────
-   One shared AudioContext for the whole page. Ticks are scheduled on the
-   audio clock (sample-accurate) a little ahead of time, so they never wobble
+/* ── Beat sound ───────────────────────────────────────────────────────────
+   One shared AudioContext for the whole page. Clicks are scheduled on the
+   audio clock (sample-accurate) a little ahead of time, so they don't wobble
    even when the main thread is busy. */
 
 let ctx: AudioContext | null = null;
@@ -12,7 +12,7 @@ function getCtx(): AudioContext | null {
     ctx ??= new AudioContext();
     return ctx;
   } catch {
-    return null; // Audio unavailable in this webview: the visuals still work.
+    return null; // No audio in this webview: the visuals still work.
   }
 }
 
@@ -33,7 +33,7 @@ export function unlockAudio() {
 
 /**
  * Play a short click `delaySec` from now. The first beat of each count is
- * higher-pitched so it's easy to follow. Returns a function that cancels it.
+ * higher so it's easy to follow. Returns a function that cancels the click.
  */
 export function playTick(accent: boolean, delaySec = 0): () => void {
   const c = getCtx();
@@ -54,12 +54,12 @@ export function playTick(accent: boolean, delaySec = 0): () => void {
       osc.stop();
       osc.disconnect();
     } catch {
-      // already finished
+      // Already finished.
     }
   };
 }
 
-/** How late sound reaches the ear (speaker/Bluetooth), in ms. */
+/** How late sound reaches the ear (speaker or Bluetooth), in ms. */
 export function outputLatencyMs() {
   if (!ctx) return 0;
   return ((ctx.outputLatency || 0) + (ctx.baseLatency || 0)) * 1000;
@@ -67,19 +67,19 @@ export function outputLatencyMs() {
 
 /* ── One sound at a time ──────────────────────────────────────────────────
    Several parts of the page can play a beat. Turning one on turns the others
-   off, so people never hear two beats clashing. */
+   off (and pauses the intro video), so people never hear two things clash. */
 
 let owner: string | null = null;
-const ownerListeners = new Set<() => void>();
+const listeners = new Set<() => void>();
 
 function setOwner(next: string | null) {
   owner = next;
-  ownerListeners.forEach((l) => l());
+  listeners.forEach((l) => l());
 }
 
-function subscribeOwner(l: () => void) {
-  ownerListeners.add(l);
-  return () => ownerListeners.delete(l);
+function subscribe(l: () => void) {
+  listeners.add(l);
+  return () => listeners.delete(l);
 }
 
 /** Silence every beat on the page (e.g. when the intro video starts). */
@@ -87,8 +87,13 @@ export function stopAllSound() {
   if (owner !== null) setOwner(null);
 }
 
+/**
+ * `[isOn, setOn]` for one sound source on the page. `id` must be unique.
+ * Turning it on (from a tap handler) unlocks audio, stops other sources and
+ * pauses any playing video.
+ */
 export function useSoundOwner(id: string): [boolean, (on: boolean) => void] {
-  const current = useSyncExternalStore(subscribeOwner, () => owner, () => null);
+  const current = useSyncExternalStore(subscribe, () => owner, () => null);
   const set = (on: boolean) => {
     if (on) {
       unlockAudio();
@@ -99,20 +104,4 @@ export function useSoundOwner(id: string): [boolean, (on: boolean) => void] {
     }
   };
   return [current === id, set];
-}
-
-/* ── Page visibility ──────────────────────────────────────────────────────
-   Stop beats when the app is in the background or the screen is off. */
-
-function subscribeVisibility(l: () => void) {
-  document.addEventListener('visibilitychange', l);
-  return () => document.removeEventListener('visibilitychange', l);
-}
-
-export function usePageVisible() {
-  return useSyncExternalStore(
-    subscribeVisibility,
-    () => document.visibilityState !== 'hidden',
-    () => true,
-  );
 }

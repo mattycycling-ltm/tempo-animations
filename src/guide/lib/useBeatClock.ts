@@ -1,38 +1,24 @@
-import { useEffect, useRef, useState, type RefObject } from 'react';
-import { outputLatencyMs, playTick } from './beatAudio';
-
-/** True while the element is on screen. Used to pause beats nobody can see. */
-export function useInView<T extends Element>(ref: RefObject<T | null>, rootMargin = '0px') {
-  const [inView, setInView] = useState(() => typeof IntersectionObserver === 'undefined');
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || typeof IntersectionObserver === 'undefined') return;
-    const io = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { rootMargin });
-    io.observe(el);
-    return () => io.disconnect();
-  }, [ref, rootMargin]);
-  return inView;
-}
-
-export function prefersReducedMotion() {
-  return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-}
-
-/** Scroll an element into view, gently unless the person prefers less motion. */
-export function scrollToEl(el: Element | null) {
-  el?.scrollIntoView({ block: 'start', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
-}
+import { useEffect, useRef, useState } from 'react';
+import { outputLatencyMs, playTick } from './audio';
 
 // The screen shows a beat about one frame after we schedule it.
 const VISUAL_LATENCY_MS = 20;
 
 /**
- * Counts beats at a steady tempo while `active`. The visual count uses
- * drift-corrected timeouts; the click sound is scheduled on the audio clock one
- * beat ahead, so it stays exact. Returns the beat index within `count` and a
- * function that says how far (ms) a tap was from the nearest beat.
+ * Counts beats at a steady tempo while `active`.
+ *
+ * The visual count uses drift-corrected timeouts; the click sound is
+ * scheduled on the audio clock one beat ahead, so it stays exact.
+ *
+ * Returns the beat index within `count` (0-based) and `offsetFromBeat(time)`,
+ * which says how far (ms) a tap was from the nearest beat: negative = early,
+ * positive = late, null when the clock isn't running.
  */
-export function useBeatClock(bpm: number, count: number, { active, sound }: { active: boolean; sound: boolean }) {
+export function useBeatClock(
+  bpm: number,
+  count: number,
+  { active, sound }: { active: boolean; sound: boolean },
+) {
   const [beat, setBeat] = useState(0);
   const soundRef = useRef(sound);
   const startRef = useRef<number | null>(null);
@@ -68,7 +54,9 @@ export function useBeatClock(bpm: number, count: number, { active, sound }: { ac
       n += 1;
       const nextAt = start + n * interval;
       // Queue the next click on the audio clock now, so it lands exactly on time.
-      if (soundRef.current) cancelNextRef.current = playTick(n % count === 0, (nextAt - performance.now()) / 1000);
+      if (soundRef.current) {
+        cancelNextRef.current = playTick(n % count === 0, (nextAt - performance.now()) / 1000);
+      }
       timer = setTimeout(tick, Math.max(0, nextAt - performance.now()));
     };
     tick();
@@ -79,7 +67,6 @@ export function useBeatClock(bpm: number, count: number, { active, sound }: { ac
     };
   }, [bpm, count, active]);
 
-  /** Signed ms from the nearest beat: negative = early, positive = late. */
   const offsetFromBeat = (time: number): number | null => {
     const start = startRef.current;
     if (start === null) return null;

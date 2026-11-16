@@ -1,0 +1,275 @@
+/* Step 2 · Move on the beat: workout picker + demo card.
+
+   The layout follows the room this component has (container queries), in
+   rem, so it also adapts when the reader has made text bigger: at 200% text
+   a phone gets the one-column layout. Widths at the default text size:
+     narrower than 16rem (256px)  one tile per row, two beats per row
+     16rem+                       tiles in 2 columns, icon above the name
+     17rem+ (272px)               arrows beside the workout name
+     18rem+ (288px)               four beats per row
+     20rem+ (320px)               icon beside the name, Slower/Faster side
+                                  by side (most phones; below this they
+                                  stack, which also leaves room for extra
+                                  letter spacing)
+     36rem+ (576px)               4 tile columns, 8 beats in one row,
+                                  speed controls in one row (tablets) */
+
+.workouts {
+  container: workouts / inline-size;
+}
+.workouts-label {
+  margin-bottom: var(--space-3);
+  font-weight: var(--font-weight-bold);
+}
+
+/* ── Picker ──────────────────────────────────────────────────────────────── */
+.workout-picker {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-2);
+  margin-bottom: var(--space-5);
+}
+.workout-tile {
+  min-height: 64px;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  font-weight: var(--font-weight-bold);
+}
+.workout-tile-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: var(--color-text-subtle);
+}
+.workout-tile-icon svg {
+  width: var(--icon-md);
+  height: var(--icon-md);
+}
+.workout-tile[aria-checked='true'] .workout-tile-icon {
+  color: var(--color-accent-text);
+}
+
+@container workouts (width >= 16rem) {
+  .workout-picker {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+/* Narrow tiles: icon above the name. */
+@container workouts (16rem <= width < 20rem) {
+  .workout-tile {
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--space-1);
+    min-height: var(--tap-lg);
+    text-align: center;
+  }
+}
+@container workouts (width >= 36rem) {
+  .workout-picker {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .workout-tile {
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: 88px;
+    text-align: center;
+  }
+}
+
+/* ── Demo card ───────────────────────────────────────────────────────────── */
+.demo-card {
+  scroll-margin-top: var(--header-offset);
+}
+.demo-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-4) var(--space-1);
+}
+.demo-head-text {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+.demo-counter {
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+.demo-title {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-heavy);
+  line-height: var(--line-height-snug);
+}
+/* Very little room (big text): the name gets its own line, arrows below it. */
+@container workouts (width < 17rem) {
+  .demo-head {
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .demo-head-text {
+    order: -1;
+    flex-basis: 100%;
+  }
+}
+.demo-howto {
+  padding: var(--space-1) var(--space-6) var(--space-4);
+  color: var(--color-accent-text);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-snug);
+  text-align: center;
+}
+
+/* The square stage holding the animation. Same size while loading, so nothing jumps. */
+.demo-stage {
+  position: relative;
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+.demo-loading {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1 / 1;
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-md);
+}
+.stage-fade {
+  animation: fade-in var(--duration-slow) var(--ease-standard);
+}
+.stage-paused {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-overlay);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  border: 0;
+  background: var(--color-scrim);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+}
+.stage-paused-icon svg {
+  margin-left: 4px; /* optical centre of the play triangle */
+}
+@container workouts (width >= 36rem) {
+  .demo-stage {
+    padding: 0 12%;
+  }
+}
+
+/* ── The count: one cell per beat, the current one lit ───────────────────── */
+.beats {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-2);
+  padding: var(--space-5) var(--space-4);
+}
+@container workouts (width >= 18rem) {
+  .beats--4,
+  .beats--8 {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+@container workouts (width >= 36rem) {
+  .beats--8 {
+    grid-template-columns: repeat(8, 1fr);
+  }
+}
+.beat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-1);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  transition:
+    background-color var(--duration-instant) linear,
+    border-color var(--duration-instant) linear;
+}
+.beat-num {
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-heavy);
+  line-height: 1;
+}
+.beat-word {
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-snug);
+  text-align: center;
+}
+.beat.is-on {
+  border-color: var(--color-accent);
+  background: var(--color-accent-strong);
+}
+.beat.is-on .beat-num,
+.beat.is-on .beat-word {
+  color: var(--color-on-accent);
+}
+
+/* ── Speed: readout, then Slower / Faster ────────────────────────────────── */
+.speed {
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-areas:
+    'readout'
+    'slower'
+    'faster';
+  gap: var(--space-3);
+  padding: var(--space-1) var(--space-4) var(--space-4);
+}
+.speed-readout {
+  grid-area: readout;
+}
+.speed-slower {
+  grid-area: slower;
+}
+.speed-faster {
+  grid-area: faster;
+}
+.speed .btn {
+  padding: 0 var(--space-3);
+}
+@container workouts (width >= 20rem) {
+  .speed {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      'readout readout'
+      'slower faster';
+  }
+}
+@container workouts (width >= 36rem) {
+  .speed {
+    grid-template-columns: 1fr auto 1fr;
+    grid-template-areas: 'slower readout faster';
+    align-items: center;
+  }
+  .speed-readout {
+    min-width: 160px;
+  }
+}
+
+/* ── Sound and pause ─────────────────────────────────────────────────────── */
+.demo-actions {
+  display: grid;
+  gap: var(--space-3);
+  padding: 0 var(--space-4) var(--space-5);
+}
+@container workouts (width >= 36rem) {
+  .demo-actions {
+    grid-template-columns: 1fr auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage-fade {
+    animation: none;
+  }
+}

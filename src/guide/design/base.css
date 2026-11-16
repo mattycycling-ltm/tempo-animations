@@ -1,0 +1,172 @@
+/* ==========================================================================
+   Base: element defaults, page layout, focus, and shared utilities.
+   Uses only tokens from ./tokens.css.
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-family);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-body);
+  overflow-wrap: break-word; /* long words wrap instead of overflowing (big text) */
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#root {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+h1,
+h2,
+h3,
+p,
+ol,
+ul {
+  margin: 0;
+}
+
+strong {
+  color: var(--color-text);
+  font-weight: var(--font-weight-bold);
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+img,
+svg,
+video {
+  display: block;
+}
+
+/* The hidden attribute always wins (the rule above would otherwise show a
+   hidden <video>). */
+[hidden] {
+  display: none !important;
+}
+
+/* One focus style for everything you can reach with a keyboard or switch.
+   (The outline follows each element's own corner radius.) */
+:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+/* Headings that receive focus when you jump to a step: no ring needed. */
+[tabindex='-1']:focus {
+  outline: none;
+}
+
+/* ── Page container ──────────────────────────────────────────────────────── */
+.page {
+  width: 100%;
+  max-width: var(--content-width);
+  margin: 0 auto;
+  /* env(): keeps content clear of the notch when a phone is turned sideways. */
+  padding: 0 max(var(--gutter), env(safe-area-inset-right)) var(--space-12)
+    max(var(--gutter), env(safe-area-inset-left));
+}
+
+/* ── Utilities ───────────────────────────────────────────────────────────── */
+
+/* Text for screen readers only. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Magenta gradient text (brand headline accent). */
+.grad-text {
+  background: var(--gradient-accent);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Sections fade up as they scroll into view (see useReveal in lib/hooks.ts). */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity var(--duration-reveal) var(--ease-standard),
+    transform var(--duration-reveal) var(--ease-out);
+}
+.reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    transform: none;
+    transition: opacity var(--duration-base) var(--ease-standard);
+  }
+}
+
+/* Used by beat pulses everywhere: a quick swell that settles. */
+@keyframes beat-pop {
+  0% {
+    transform: scale(1.18);
+    box-shadow: 0 0 0 0 var(--color-accent-glow);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 24px transparent;
+  }
+}
+
+/* Reduce motion: beats still show, as a brightness flash instead of a swell. */
+@media (prefers-reduced-motion: reduce) {
+  @keyframes beat-pop {
+    0% {
+      opacity: 0.55;
+    }
+    100% {
+      opacity: 1;
+    }
+  }
+}
+
+/* Gentle fade for content that swaps in place. */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

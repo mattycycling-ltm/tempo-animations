@@ -1,0 +1,329 @@
+/* Page chrome: top bar, intro, steps overview, step frame, closing, footer.
+   Step-specific styles live next to each step in steps/. */
+
+/* ── Top bar (sticky, full width) ────────────────────────────────────────── */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-header);
+  padding: max(var(--space-3), env(safe-area-inset-top)) max(var(--gutter), env(safe-area-inset-right))
+    var(--space-3) max(var(--gutter), env(safe-area-inset-left));
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-header-bg);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+/* Same width as the page content, so the logo lines up with the text below. */
+.topbar-inner {
+  max-width: calc(var(--content-width) - 2 * var(--gutter));
+  margin: 0 auto;
+}
+.topbar-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.topbar-mark {
+  flex: none;
+  border-radius: var(--radius-sm);
+}
+.topbar-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  container: topbar-name / inline-size; /* for the big-text rules below */
+}
+/* Under 400px the full name doesn't fit next to the longest chip ("5 easy
+   steps"), so the short name is shown. It's decided by screen width, not by
+   the chip, so the name doesn't change while you scroll. If you change the
+   brand or chip text, check the bar at 320, 375 and 400px. */
+.topbar-name-short {
+  display: none;
+}
+@media (max-width: 399px) {
+  .topbar-name-full {
+    display: none;
+  }
+  .topbar-name-short {
+    display: inline;
+  }
+}
+/* Big text: the name's own width decides. Rather a short name, or none (the
+   logo stays), than a cut-off one. 9.75em ≈ "BeatSpeed Training", 5.5em ≈
+   "BeatSpeed". At the default text size these never apply. */
+@container topbar-name (width < 9.75em) {
+  .topbar-name-full {
+    display: none;
+  }
+  .topbar-name-short {
+    display: inline;
+  }
+}
+@container topbar-name (width < 5.5em) {
+  .topbar-name-short {
+    display: none;
+  }
+}
+.progress {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+.progress-seg {
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-raised);
+  transition: background-color var(--duration-slow) var(--ease-standard);
+}
+.progress-seg.is-done {
+  background: var(--color-accent-strong);
+}
+.progress-seg.is-now {
+  background: var(--color-accent);
+}
+
+/* ── Intro ───────────────────────────────────────────────────────────────── */
+.hero {
+  padding-top: var(--space-8);
+}
+.hero-title {
+  margin: var(--space-4) 0;
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-heavy);
+  line-height: var(--line-height-tight);
+  letter-spacing: -0.03em;
+}
+.hero-lead {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-lg);
+}
+.hero-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-4) 0 var(--space-6);
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-medium);
+}
+.hero-meta svg {
+  width: var(--icon-md);
+  height: var(--icon-md);
+}
+
+/* Video: branded cover (grid + magenta glow), then the inline player. */
+.video-card {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+}
+.video-el {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-bg);
+}
+/* The card clips anything outside it, so these focus rings are drawn inside. */
+.video-poster:focus-visible,
+.video-el:focus-visible {
+  outline-offset: calc(var(--focus-offset) * -2);
+}
+.video-poster {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(55% 75% at 50% 40%, var(--color-accent-soft), transparent 70%),
+    linear-gradient(var(--color-grid) 1px, transparent 1px) 0 0 / 36px 36px,
+    linear-gradient(90deg, var(--color-grid) 1px, transparent 1px) 0 0 / 36px 36px,
+    var(--color-surface);
+  -webkit-tap-highlight-color: transparent;
+}
+.video-play {
+  box-shadow: 0 0 0 10px var(--color-accent-soft);
+  transition: transform var(--duration-fast) var(--ease-standard);
+}
+.video-play svg {
+  margin-left: 5px; /* optical centre of the play triangle */
+}
+.video-poster:active .video-play {
+  transform: scale(var(--press-scale));
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .video-poster:hover .video-play {
+    transform: scale(1.06);
+  }
+}
+.video-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-4);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+}
+
+/* ── Steps overview ──────────────────────────────────────────────────────── */
+.overview {
+  margin-top: var(--space-10);
+}
+.overview-label {
+  margin-bottom: var(--space-3);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+}
+.overview-list {
+  list-style: none;
+  display: grid;
+  gap: var(--space-1);
+  margin: 0 calc(var(--space-3) * -1) var(--space-4);
+  padding: 0;
+}
+.overview-link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: var(--tap-min);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-snug);
+  text-decoration: none;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+.overview-link:active {
+  background: var(--color-surface-raised);
+}
+@media (hover: hover) {
+  .overview-link:hover {
+    background: var(--color-surface-raised);
+  }
+}
+.overview-num {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-heavy);
+}
+.overview-title {
+  flex: 1;
+}
+.overview-arrow {
+  flex: none;
+  width: var(--icon-md);
+  height: var(--icon-md);
+  color: var(--color-text-subtle);
+}
+
+/* ── Step frame (components/StepSection.tsx) ─────────────────────────────── */
+.step {
+  padding-top: var(--section-gap);
+  /* Lands with the badge just below the sticky top bar. */
+  scroll-margin-top: calc(var(--header-offset) - var(--section-gap));
+}
+.step-head {
+  margin-bottom: var(--space-4);
+}
+.step-badge {
+  margin-bottom: var(--space-2);
+  color: var(--color-accent-text);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-heavy);
+}
+.step-title {
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-heavy);
+  line-height: var(--line-height-tight);
+  letter-spacing: var(--letter-spacing-tight);
+}
+.step-body {
+  margin-bottom: var(--space-6);
+  color: var(--color-text-muted);
+}
+
+/* "Next: step N" button at the end of each step */
+.next-step {
+  margin-top: var(--space-8);
+  background: transparent;
+}
+.next-step-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.next-step-label {
+  color: var(--color-accent-text);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+}
+.next-step-title {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-heavy);
+}
+.next-step-icon {
+  flex: none;
+  width: var(--icon-lg);
+  height: var(--icon-lg);
+  color: var(--color-accent-text);
+}
+/* The arrow nods twice when the step comes into view, then stays still. */
+@media (prefers-reduced-motion: no-preference) {
+  .step.is-in .next-step-icon {
+    animation: nudge 1.4s var(--ease-standard) 0.8s 2;
+  }
+}
+@keyframes nudge {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+  }
+  30% {
+    transform: translateY(5px);
+  }
+}
+
+/* ── Closing ─────────────────────────────────────────────────────────────── */
+#closing {
+  margin-top: var(--space-18);
+}
+.closing {
+  padding: var(--space-10) var(--card-padding);
+}
+.closing-mark {
+  border-radius: var(--radius-lg);
+}
+.closing-title {
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-heavy);
+  line-height: 1.15;
+  letter-spacing: var(--letter-spacing-tight);
+}
+.closing-body {
+  max-width: 34ch;
+  color: var(--color-text-muted);
+}
+
+/* ── Footer ──────────────────────────────────────────────────────────────── */
+.page-footer {
+  padding-top: var(--space-10);
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-sm);
+  text-align: center;
+}

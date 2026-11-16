@@ -1,0 +1,173 @@
+/* Step 1 · Music has a beat: pulse, count, sound, tap-along. */
+
+.pulse-ring {
+  display: grid;
+  place-items: center;
+  width: 160px;
+  height: 160px;
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: 50%;
+}
+.pulse-dot {
+  display: grid;
+  place-items: center;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  background: var(--color-accent-strong);
+  color: var(--color-on-accent);
+  font-size: var(--font-size-number-lg);
+  font-weight: var(--font-weight-heavy);
+  line-height: 1;
+  animation: beat-pop var(--duration-slow) var(--ease-out);
+}
+.pulse-dot.is-first {
+  background: var(--color-accent);
+}
+
+.pulse-count {
+  list-style: none;
+  display: flex;
+  gap: var(--space-3);
+  padding: 0;
+}
+.pulse-count li {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: 50%;
+  color: var(--color-text-subtle);
+  font-weight: var(--font-weight-heavy);
+  transition:
+    background-color var(--duration-instant) linear,
+    border-color var(--duration-instant) linear,
+    color var(--duration-instant) linear;
+}
+.pulse-count li.is-on {
+  border-color: var(--color-accent);
+  background: var(--color-accent-strong);
+  color: var(--color-on-accent);
+}
+.pulse-caption {
+  color: var(--color-text-muted);
+}
+.sound-hint {
+  margin-top: calc(var(--space-2) * -1);
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-sm);
+}
+
+/* ── Tap-along ── */
+.tap-zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  width: 100%;
+  margin-top: var(--space-2);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--color-border);
+}
+.tap-title {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-heavy);
+}
+.tap-pad {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 132px;
+  border: var(--border-width) solid var(--color-accent);
+  border-radius: var(--radius-xl);
+  background: var(--color-accent-soft);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-heavy);
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--duration-instant) var(--ease-standard);
+}
+.tap-pad:active {
+  transform: scale(var(--press-scale-wide));
+}
+.tap-icon {
+  position: relative;
+  width: var(--icon-xl);
+  height: var(--icon-xl);
+  color: var(--color-accent-text);
+}
+.tap-ripple {
+  position: absolute;
+  inset: 0;
+  background: var(--color-accent);
+  animation: tap-flash var(--duration-slow) var(--ease-out) forwards;
+}
+.tap-pad.is-early .tap-ripple,
+.tap-pad.is-late .tap-ripple {
+  background: var(--color-text-subtle);
+}
+@keyframes tap-flash {
+  0% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.tap-feedback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 2.6em; /* room for two lines, so the page doesn't jump */
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-snug);
+}
+.tap-feedback.is-on {
+  color: var(--color-accent-text);
+  font-weight: var(--font-weight-heavy);
+}
+.tap-feedback.is-done {
+  font-size: var(--font-size-lg);
+}
+.tap-feedback svg {
+  flex: none;
+  width: var(--icon-lg);
+  height: var(--icon-lg);
+}
+
+.tap-streak {
+  display: flex;
+  gap: var(--space-3);
+}
+.tap-streak span {
+  width: 18px;
+  height: 18px;
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: 50%;
+  transition:
+    background-color var(--duration-base) var(--ease-standard),
+    border-color var(--duration-base) var(--ease-standard),
+    transform var(--duration-base) var(--ease-standard);
+}
+.tap-streak span.is-on {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  transform: scale(1.15);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tap-streak span.is-on {
+    transform: none;
+  }
+}

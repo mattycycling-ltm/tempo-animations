@@ -1,0 +1,15 @@
+/* Step 5 · Stay safe: icon + sentence rows, full width so lines stay long. */
+
+.safety-list {
+  list-style: none;
+  display: grid;
+  gap: var(--space-5);
+  padding: 0;
+}
+.safety-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  color: var(--color-text-muted);
+  line-height: var(--line-height-snug);
+}

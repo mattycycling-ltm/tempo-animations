@@ -1,0 +1,296 @@
+/* ==========================================================================
+   Shared components. React wrappers live in components/ui.tsx.
+
+   .btn          Button. Variants: --primary, --secondary, --ghost, --icon.
+                 Modifier: --block (full width). "On" state: .is-active or
+                 aria-pressed='true'.
+   .card         Surface container. Modifiers: --center, --flush, --accent, --glow.
+   .chip         Small pill label. Modifiers: --neutral.
+   .tile         Big tappable option (pickers, choices, rows).
+                 Modifiers: --stack (icon above label). Selected state:
+                 aria-checked / aria-pressed / .is-selected.
+   .icon-circle  Round icon holder. Sizes: --sm, (md), --lg, --xl.
+                 Tones: (outline), --soft, --solid.
+   .bpm          Speed readout: number / unit / pace word.
+                 Modifiers: --lg, --start.
+
+   Hover styles only apply to devices with a real pointer, so they never get
+   "stuck" after a tap on a phone.
+   ========================================================================== */
+
+/* ── Button ──────────────────────────────────────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--tap-min);
+  padding: 0 var(--space-6);
+  border: var(--border-width) solid transparent;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-snug);
+  text-align: center;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    transform var(--duration-fast) var(--ease-standard);
+}
+.btn svg {
+  flex: none;
+  width: var(--icon-md);
+  height: var(--icon-md);
+}
+.btn:active:not(:disabled) {
+  transform: scale(var(--press-scale));
+}
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.btn--block {
+  width: 100%;
+}
+
+/* Primary: the one main action in a card. */
+.btn--primary {
+  background: var(--color-accent-strong);
+  color: var(--color-on-accent);
+}
+.btn--primary.is-active,
+.btn--primary[aria-pressed='true'] {
+  background: transparent;
+  border-color: var(--color-accent);
+  color: var(--color-text);
+}
+
+/* Secondary: supporting actions and toggles. */
+.btn--secondary {
+  background: var(--color-surface-raised);
+  border-color: var(--color-border-strong);
+}
+.btn--secondary.is-active,
+.btn--secondary[aria-pressed='true'] {
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent);
+}
+
+/* Ghost: quiet, link-like actions. */
+.btn--ghost {
+  padding: 0 var(--space-4);
+  color: var(--color-accent-text);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Icon only (always give it an aria-label). */
+.btn--icon {
+  width: var(--tap-min);
+  padding: 0;
+}
+.btn--icon svg {
+  width: var(--icon-lg);
+  height: var(--icon-lg);
+}
+
+@media (hover: hover) {
+  .btn--primary:hover:not(:disabled):not(.is-active):not([aria-pressed='true']) {
+    background: var(--color-accent-strong-hover);
+  }
+  .btn--secondary:hover:not(:disabled) {
+    border-color: var(--color-accent);
+  }
+  .btn--ghost:hover {
+    color: var(--color-text);
+  }
+}
+
+/* ── Card ────────────────────────────────────────────────────────────────── */
+.card {
+  padding: var(--card-padding);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+}
+.card--center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--stack-gap);
+  text-align: center;
+}
+.card--flush {
+  padding: 0;
+  overflow: hidden;
+}
+.card--accent {
+  border: var(--border-width) solid var(--color-accent-strong);
+}
+.card--glow {
+  background:
+    radial-gradient(120% 80% at 50% 0%, var(--color-accent-soft), transparent 70%),
+    var(--color-surface);
+}
+
+/* ── Chip ────────────────────────────────────────────────────────────────── */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-heavy);
+  line-height: var(--line-height-snug);
+  white-space: nowrap;
+}
+.chip svg {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+}
+.chip--neutral {
+  background: var(--color-fill);
+  color: var(--color-text);
+}
+
+/* ── Tile ────────────────────────────────────────────────────────────────── */
+.tile {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  width: 100%;
+  min-height: var(--tap-lg);
+  padding: var(--space-3) var(--space-5);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  font-size: var(--font-size-md);
+  line-height: var(--line-height-snug);
+  text-align: left;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    transform var(--duration-fast) var(--ease-standard);
+}
+.tile:active {
+  transform: scale(var(--press-scale-wide));
+}
+.tile--stack {
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-2);
+  text-align: center;
+}
+.tile[aria-checked='true'],
+.tile[aria-pressed='true'],
+.tile.is-selected {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+
+@media (hover: hover) {
+  .tile:hover {
+    border-color: var(--color-accent);
+  }
+}
+
+/* ── BPM readout ─────────────────────────────────────────────────────────── */
+/* Number / unit / pace word. Modifiers: --lg (bigger number), --start (left-aligned). */
+.bpm {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.bpm--start {
+  align-items: flex-start;
+  text-align: left;
+}
+.bpm-num {
+  color: var(--color-accent-text);
+  font-size: var(--font-size-number);
+  font-weight: var(--font-weight-heavy);
+  line-height: var(--line-height-tight);
+  animation: num-pop var(--duration-base) var(--ease-out);
+}
+.bpm--lg .bpm-num {
+  font-size: var(--font-size-number-lg);
+}
+.bpm-unit {
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-snug);
+}
+.bpm-word {
+  margin-top: var(--space-1);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-snug);
+}
+@keyframes num-pop {
+  0% {
+    transform: scale(1.15);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bpm-num {
+    animation: none;
+  }
+}
+
+/* ── Icon circle ─────────────────────────────────────────────────────────── */
+.icon-circle {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: 50%;
+}
+.icon-circle svg {
+  width: var(--icon-md);
+  height: var(--icon-md);
+}
+.icon-circle--sm {
+  width: 40px;
+  height: 40px;
+}
+.icon-circle--lg {
+  width: 72px;
+  height: 72px;
+}
+.icon-circle--lg svg {
+  width: var(--icon-xl);
+  height: var(--icon-xl);
+}
+.icon-circle--xl {
+  width: 88px;
+  height: 88px;
+}
+.icon-circle--xl svg {
+  width: var(--icon-2xl);
+  height: var(--icon-2xl);
+}
+.icon-circle--soft {
+  border-color: transparent;
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+}
+.icon-circle--solid {
+  border-color: var(--color-accent-strong);
+  background: var(--color-accent-strong);
+  color: var(--color-on-accent);
+}

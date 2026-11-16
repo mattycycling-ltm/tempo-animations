@@ -4,6 +4,8 @@ A single, step-by-step page that explains **training to the beat**. It is shown 
 
 Written for everyone, including older users: 20px body text, high contrast, 56px+ buttons, plain words ("beats per minute" is always spelled out), no sound until the user taps for it, and a Pause button on the moving demo.
 
+**Design system, components, accessibility and how to embed the page in the app: [`docs/DESIGN.md`](docs/DESIGN.md).**
+
 ## Quick Start
 
 ```bash
@@ -14,7 +16,7 @@ npm run preview   # preview production build
 npm run lint      # oxlint
 ```
 
-Static site (`dist/`) — deploy anywhere (currently Cloudflare Pages) and point the app's webview at it. No backend, no routing.
+Static site (`dist/`) — deploy anywhere (currently Cloudflare Pages) and point the app's webview at it. No backend, no routing. Deep links: `/#step-1` … `/#step-5` open the page at that step.
 
 ## The page
 
@@ -34,39 +36,42 @@ Static site (`dist/`) — deploy anywhere (currently Cloudflare Pages) and point
 
 Every step ends with a big "Next: step N" button. Sections fade in as they scroll into view.
 
-**Smoothness rules:** only one beat sound plays at a time (starting one stops the others and pauses the video); every beat and animation pauses when it is off screen or the app is in the background; clicks are scheduled on the Web Audio clock so they stay exact; `prefers-reduced-motion` turns off movement effects. The Step 2 demo (`ExerciseDemo.tsx`, with Remotion) is lazy-loaded so the top of the page appears immediately.
+**Smoothness rules:** only one beat sound plays at a time (starting one stops the others and pauses the video); every beat and animation pauses when it is off screen or the app is in the background; clicks are scheduled on the Web Audio clock (in Step 2, from the animation's own frames) so they stay exact; `prefers-reduced-motion` turns off movement effects. The Step 2 animation (`demo/DemoPlayer.tsx`, with Remotion) is lazy-loaded so the top of the page appears immediately.
 
 ### Files
 
 ```
 src/guide/
-  GuidePage.tsx        ← the page: top bar, steps, next buttons, scroll reveal
-  BeatParts.tsx        ← Step 1 tap-along, Step 3 speeds, Step 4 pace finder
-  ExerciseDemo.tsx     ← Step 2: picker, Remotion Player, beat count, speed, sound (locked to the Player's frames)
-  DemoComposition.tsx  ← figure-only composition (no HUD text), MyBeatSpeed colors
+  content.ts           ← every word on the page, plus STEPS (ids and titles)
   exercises.ts         ← the 8 workouts: beat words, speed ranges, framing
-  useBeatClock.ts      ← beat clock + tap timing, useInView, smooth scroll helper
-  beatAudio.ts         ← shared AudioContext, scheduled clicks, one-sound-at-a-time, page visibility
-  guide.css            ← all styles and brand tokens
+  GuidePage.tsx/.css   ← the page: top bar, intro, overview, steps, closing
+  design/              ← tokens.css (colors, type, spacing, motion), base.css, components.css, tokens.ts (colors for JS)
+  components/          ← ui.tsx (Button, Card, Chip, BpmReadout, …), Topbar, StepSection, IntroVideo, RichText
+  steps/               ← Step1Beat … Step5Safety, each with its own .css
+  demo/                ← DemoPlayer (lazy Remotion Player) + DemoComposition (figure only, brand colors)
+  lib/                 ← audio.ts (scheduled clicks, one sound at a time), useBeatClock.ts, hooks.ts (scrolling, visibility, reveal, deep links)
+src/useMetronome.ts    ← standalone Web Audio metronome hook (lookahead scheduler, can sync to a Remotion Player); kept for reuse, not used by the guide page
 src/remotion-components/ ← the stick-figure animation engine (shared with YouTube renders)
 public/videos/beatspeed-intro-720.mp4  ← intro video used by the page (3 MB, 720p)
 public/mbs-mark.png    ← MyBeatSpeed logo mark
+docs/DESIGN.md         ← design system and handoff (read this before changing the guide)
 ```
 
 ### Editing content
 
 - **Workouts:** `src/guide/exercises.ts`. The beat words (e.g. Down · Down · Up · Up) follow the timing coded in each `*Figure.tsx`, so change them together. `frame.top` / `frame.scale` position the figure inside its 1080×1080 square.
-- **Copy:** directly in `GuidePage.tsx`.
-- **Video:** replace `public/videos/beatspeed-intro-720.mp4` and the poster `beatspeed-intro-poster.jpg`. To re-encode a new master:
+- **Copy:** every word on the page is in `src/guide/content.ts` (`**bold**` works in the step texts). Length limits and writing style: `docs/DESIGN.md` → Content and copy.
+- **Look:** colors, type, spacing and motion are tokens in `src/guide/design/tokens.css`. Don't hard-code them anywhere else.
+- **Video:** replace `public/videos/beatspeed-intro-720.mp4` and the poster `beatspeed-intro-poster.jpg`. Give a replaced file a new name (and update `content.ts`) so phones don't keep showing the cached old one. Captions: set `video.captions` in `content.ts`. To re-encode a new master:
   ```bash
   ffmpeg -i master.mp4 -vf scale=1280:-2 -c:v libx264 -crf 26 -preset slow -pix_fmt yuv420p -movflags +faststart -c:a aac -b:a 128k public/videos/beatspeed-intro-720.mp4
   ```
 
 ### Brand
 
-MyBeatSpeed tokens live at the top of `guide.css`: magenta `#E12ED2` on black, cards `#0D0D0F`, Inter. Text and button shades were picked to pass WCAG AA contrast (`--accent-text` for magenta text, `--accent-strong` behind white text).
+MyBeatSpeed tokens live in `src/guide/design/tokens.css`: magenta `#E12ED2` on black, cards `#0D0D0F`, Inter. Every text color passes WCAG AA, most at 7:1 or more (`--color-accent-text` for magenta text, `--color-accent-strong` behind white text). The full table with contrast ratios is in `docs/DESIGN.md`.
 
-The figures take their colors from `FigureThemeContext` (`figureConstants.ts`). The default keeps the original YouTube look (cyan glow, red accents); `DemoComposition` wraps them in MyBeatSpeed magenta. YouTube renders via `AnimationPreview.tsx` are unaffected.
+The figures take their colors from `FigureThemeContext` (`figureConstants.ts`). The default keeps the original YouTube look (cyan glow, red accents); `DemoComposition` wraps them in MyBeatSpeed magenta (from `BRAND` in `design/tokens.ts`). YouTube renders via `AnimationPreview.tsx` are unaffected.
 
 ## Animation engine
 
@@ -137,10 +142,10 @@ For AI-generated video overlays (experimental):
    };
    ```
 
-3. Register it:
+3. Register it in the guide (details and checks: `docs/DESIGN.md` → Extending the guide):
    - Add to the `WorkoutType` union in `src/types.ts`
-   - Add a `case` in `Figure` in `src/guide/DemoComposition.tsx`
-   - Add an entry (beat words, BPM range, framing) to `src/guide/exercises.ts` and an icon in `ExerciseDemo.tsx`
+   - Add a `case` in `Figure` in `src/guide/demo/DemoComposition.tsx`
+   - Add an entry (beat words, BPM range, framing) to `src/guide/exercises.ts` and an icon in `src/guide/steps/Step2Move.tsx`
 
 ## TypeScript Notes
 

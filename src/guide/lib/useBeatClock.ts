@@ -1,25 +1,25 @@
 import { useEffect, useRef, useState } from 'react';
-import { outputLatencyMs, playTick } from './audio';
+import { outputDelayMs, playTick } from './audio';
 
-// The screen shows a beat about one frame after we schedule it.
-const VISUAL_LATENCY_MS = 20;
+/** Never wait longer than this before the first beat, however slow the speaker. */
+const MAX_LEAD_MS = 300;
 
 /**
- * Counts beats at a steady tempo while `active`.
+ * Counts beats at a steady tempo while `active`, and beeps on every beat
+ * while `sound` is on. Returns the current `beat` within `count` (0-based)
+ * and `tick`, which goes up by one on every beat (key pulses by it) and is -1
+ * while waiting for the first beat, so nothing flashes before it's heard.
  *
- * The visual count uses drift-corrected timeouts; the click sound is
- * scheduled on the audio clock one beat ahead, so it stays exact.
- *
- * Returns the beat index within `count` (0-based) and `offsetFromBeat(time)`,
- * which says how far (ms) a tap was from the nearest beat: negative = early,
- * positive = late, null when the clock isn't running.
+ * The count on screen uses drift-corrected timers. Each beep is queued on the
+ * audio clock one beat ahead, so it lands exactly, and `playTick` starts it
+ * early by the speaker's delay, so what you hear matches what you see.
  */
 export function useBeatClock(
   bpm: number,
   count: number,
   { active, sound }: { active: boolean; sound: boolean },
 ) {
-  const [beat, setBeat] = useState(0);
+  const [tick, setTick] = useState(-1);
   const soundRef = useRef(sound);
   const startRef = useRef<number | null>(null);
   const cancelNextRef = useRef<() => void>(() => {});
@@ -32,7 +32,7 @@ export function useBeatClock(
     if (!sound || start === null) return;
     // Sound switched on mid-count: queue the very next beat straight away.
     const { interval, count: c } = timingRef.current;
-    const n = Math.floor((performance.now() - start) / interval) + 1;
+    const n = Math.max(0, Math.floor((performance.now() - start) / interval) + 1);
     cancelNextRef.current = playTick(n % c === 0, (start + n * interval - performance.now()) / 1000);
   }, [sound]);
 
@@ -43,38 +43,32 @@ export function useBeatClock(
     }
     const interval = 60_000 / bpm;
     timingRef.current = { interval, count };
-    const start = performance.now();
+    // With sound on, start a moment from now so even the first beep can be
+    // queued early enough to be heard on the beat.
+    const lead = soundRef.current ? Math.min(outputDelayMs() + 20, MAX_LEAD_MS) : 0;
+    const start = performance.now() + lead;
     startRef.current = start;
     let n = 0;
-    let timer: ReturnType<typeof setTimeout>;
+    const cancelFirst = soundRef.current ? playTick(true, lead / 1000) : () => {};
 
-    if (soundRef.current) playTick(true);
-    const tick = () => {
-      setBeat(n % count);
+    const onBeat = () => {
+      setTick(n);
       n += 1;
       const nextAt = start + n * interval;
-      // Queue the next click on the audio clock now, so it lands exactly on time.
       if (soundRef.current) {
         cancelNextRef.current = playTick(n % count === 0, (nextAt - performance.now()) / 1000);
       }
-      timer = setTimeout(tick, Math.max(0, nextAt - performance.now()));
+      timer = setTimeout(onBeat, Math.max(0, nextAt - performance.now()));
     };
-    tick();
+    let timer = setTimeout(onBeat, lead);
     return () => {
       clearTimeout(timer);
+      cancelFirst();
       cancelNextRef.current();
       startRef.current = null;
+      setTick(-1); // the next run waits for its first beat again
     };
   }, [bpm, count, active]);
 
-  const offsetFromBeat = (time: number): number | null => {
-    const start = startRef.current;
-    if (start === null) return null;
-    const interval = 60_000 / bpm;
-    const latency = soundRef.current ? Math.max(outputLatencyMs(), VISUAL_LATENCY_MS) : VISUAL_LATENCY_MS;
-    const rel = time - latency - start;
-    return rel - Math.round(rel / interval) * interval;
-  };
-
-  return { beat, offsetFromBeat };
+  return { beat: Math.max(tick, 0) % count, tick };
 }

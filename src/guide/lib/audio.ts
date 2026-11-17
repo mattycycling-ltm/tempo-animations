@@ -31,24 +31,36 @@ export function unlockAudio() {
   src.start(0);
 }
 
+/** Seconds from scheduling a sound to it reaching the ear (speaker or Bluetooth). */
+function outputDelaySec(c: AudioContext) {
+  return (c.outputLatency || 0) + (c.baseLatency || 0);
+}
+
 /**
- * Play a short click `delaySec` from now. The first beat of each count is
- * higher so it's easy to follow. Returns a function that cancels the click.
+ * Play one short beep `delaySec` from now. The first beat of each count is
+ * higher and a little louder, so it's easy to follow. Returns a function that
+ * cancels the beep.
+ *
+ * The beep is started early by the output delay, so it is *heard* exactly on
+ * the beat, in time with the flash on screen (this matters most on Bluetooth,
+ * which can add a fifth of a second). Callers schedule at least one beat
+ * ahead, which leaves room for that.
  */
 export function playTick(accent: boolean, delaySec = 0): () => void {
   const c = getCtx();
   if (!c) return () => {};
   if (c.state === 'suspended') void c.resume();
+  const t = c.currentTime + Math.max(0, delaySec - outputDelaySec(c));
   const osc = c.createOscillator();
-  const gain = c.createGain();
-  osc.frequency.value = accent ? 1100 : 750;
-  const t = c.currentTime + Math.max(0, delaySec);
-  gain.gain.setValueAtTime(0, c.currentTime);
-  gain.gain.setValueAtTime(0.6, t);
-  gain.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
-  osc.connect(gain).connect(c.destination);
+  const env = c.createGain();
+  osc.type = 'sine'; // a clean, round beep
+  osc.frequency.value = accent ? 1320 : 880; // a fifth apart: clearly different, still pleasant
+  env.gain.setValueAtTime(0, t);
+  env.gain.linearRampToValueAtTime(accent ? 0.9 : 0.6, t + 0.003); // 3ms fade-in: no pop
+  env.gain.exponentialRampToValueAtTime(0.0001, t + 0.09); // short, crisp tail
+  osc.connect(env).connect(c.destination);
   osc.start(t);
-  osc.stop(t + 0.08);
+  osc.stop(t + 0.1);
   return () => {
     try {
       osc.stop();
@@ -59,10 +71,9 @@ export function playTick(accent: boolean, delaySec = 0): () => void {
   };
 }
 
-/** How late sound reaches the ear (speaker or Bluetooth), in ms. */
-export function outputLatencyMs() {
-  if (!ctx) return 0;
-  return ((ctx.outputLatency || 0) + (ctx.baseLatency || 0)) * 1000;
+/** How long sound takes to reach the ear, in ms (0 before audio has started). */
+export function outputDelayMs() {
+  return ctx ? outputDelaySec(ctx) * 1000 : 0;
 }
 
 /* ── One sound at a time ──────────────────────────────────────────────────

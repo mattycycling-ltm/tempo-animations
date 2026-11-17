@@ -16,7 +16,7 @@ npm run preview   # preview production build
 npm run lint      # oxlint
 ```
 
-Static site (`dist/`) — deploy anywhere (currently Cloudflare Pages) and point the app's webview at it. No backend, no routing. Deep links: `/#step-1` … `/#step-5` open the page at that step.
+Static site (`dist/`) — deploy anywhere and point the app's webview at it. Quickest: run `npm run build`, then drag the `dist` folder onto https://app.netlify.com/drop. No backend, no routing. Deep links: `/#step-1` … `/#step-4` open the page at that step.
 
 ## The page
 
@@ -24,14 +24,13 @@ Static site (`dist/`) — deploy anywhere (currently Cloudflare Pages) and point
 
 | Section | What it does |
 |---|---|
-| Top bar | Sticky; shows "Step N of 5" and a 5-part progress bar as you scroll |
+| Top bar | Sticky; shows "Step N of 4" and a 4-part progress bar as you scroll |
 | Intro + video | "Train to the beat." and the 1-minute intro video (tap to play) |
-| Steps overview | Five big tappable rows that jump to each step, plus "Start with step 1" |
-| 1 · Music has a beat | A pulsing 1-2-3-4 count at 60 BPM, "Hear the beat", and a **tap-along pad** that says *On the beat / A little early / A little late* (4 in a row = success) |
+| Steps overview | Four big tappable rows that jump to each step, plus "Start with step 1" |
+| 1 · Music has a beat | A pulsing 1-2-3-4 count at 60 BPM and "Hear the beat" |
 | 2 · Move on the beat | Pick one of 8 workouts (grid or ‹ › arrows), watch it move, see each beat light up, change speed without the figure jumping, optional beat sound |
-| 3 · The beat sets your speed | Slow / Steady / Fast (70 / 90 / 110 BPM): tap a row to hear it |
-| 4 · Find your pace | **Pace finder**: march in place to a beat, answer Too hard / Just right / Too easy until it fits |
-| 5 · Stay safe | Form first, stop if unwell, check with a doctor |
+| 3 · Find your pace | **Pace finder**: march in place to a beat, answer Too hard / Just right / Too easy until it fits |
+| 4 · Stay safe | Form first, stop if unwell, check with a doctor |
 | MyBeatSpeed | Bring the beat to your own music |
 
 Every step ends with a big "Next: step N" button. Sections fade in as they scroll into view.
@@ -47,7 +46,7 @@ src/guide/
   GuidePage.tsx/.css   ← the page: top bar, intro, overview, steps, closing
   design/              ← tokens.css (colors, type, spacing, motion), base.css, components.css, tokens.ts (colors for JS)
   components/          ← ui.tsx (Button, Card, Chip, BpmReadout, …), Topbar, StepSection, IntroVideo, RichText
-  steps/               ← Step1Beat … Step5Safety, each with its own .css
+  steps/               ← Step1Beat … Step4Safety, each with its own .css
   demo/                ← DemoPlayer (lazy Remotion Player) + DemoComposition (figure only, brand colors)
   lib/                 ← audio.ts (scheduled clicks, one sound at a time), useBeatClock.ts, hooks.ts (scrolling, visibility, reveal, deep links)
 src/useMetronome.ts    ← standalone Web Audio metronome hook (lookahead scheduler, can sync to a Remotion Player); kept for reuse, not used by the guide page

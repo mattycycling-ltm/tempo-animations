@@ -1,4 +1,4 @@
-/* Step 4 · Find your pace: the march-in-place pace finder.
+/* Step 3 · Find your pace: the march-in-place pace finder.
    The three answers sit side by side when the card is at least 30rem wide
    (480px at default text size; measured in rem so big text keeps them stacked). */
 
@@ -23,6 +23,10 @@
   border-radius: 50%;
   background: var(--color-accent);
   animation: beat-pop var(--duration-slow) var(--ease-out);
+}
+/* Before the first beat is heard: shown still, no pop. */
+.pace-dot.is-waiting {
+  animation: none;
 }
 .pace-note {
   min-height: 3.2em; /* room for two lines, so the buttons don't jump */

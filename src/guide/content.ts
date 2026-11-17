@@ -13,9 +13,8 @@
 export const STEPS = [
   { id: 'step-1', title: 'Music has a beat' },
   { id: 'step-2', title: 'Move on the beat' },
-  { id: 'step-3', title: 'The beat sets your speed' },
-  { id: 'step-4', title: 'Find your pace' },
-  { id: 'step-5', title: 'Stay safe' },
+  { id: 'step-3', title: 'Find your pace' },
+  { id: 'step-4', title: 'Stay safe' },
 ] as const;
 
 export type StepId = (typeof STEPS)[number]['id'];
@@ -37,7 +36,7 @@ export const content = {
     titleAccent: 'the beat.',
     lead:
       'BeatSpeed Training means exercising in time with a beat, like music. The beat tells you when to move, so you keep a steady pace from start to finish.',
-    duration: 'Takes about 5 minutes',
+    duration: 'Takes about 3 minutes',
   },
 
   video: {
@@ -67,19 +66,11 @@ export const content = {
     hear: 'Hear the beat',
     stopSound: 'Stop the sound',
     soundHint: 'Can’t hear it? Turn up the volume, and check your phone isn’t on silent.',
-    tapTitle: 'Now you try',
-    tapButton: 'Tap on the beat',
-    tapIdle: 'Tap the big button each time the circle lights up.',
-    tapOn: 'On the beat!',
-    tapDone: 'You’ve got it! That’s moving to the beat.',
-    tapEarly: 'A little early. Wait for the light.',
-    tapLate: 'A little late. Tap right as it lights up.',
-    streak: (n: number, goal: number) => `${n} of ${goal} on the beat in a row`,
   },
 
   step2: {
     body:
-      'Each beat tells you when to make your next move. Tap a workout and watch how every movement lands on the beat. The numbers light up as you count along.',
+      'Each beat tells you when to make your next move. Tap a workout and watch how every movement lands on the beat. **More beats per minute means faster.** Fewer means slower.',
     choose: 'Choose a workout:',
     loading: 'Loading the workouts…',
     counter: (n: number, total: number) => `Workout ${n} of ${total}`,
@@ -102,19 +93,6 @@ export const content = {
   },
 
   step3: {
-    body:
-      'More beats per minute means you move faster. Fewer beats per minute means you move slower. The movement stays the same, only the speed changes. **Tap a speed to hear it.**',
-    speeds: [
-      { bpm: 70, word: 'Slow', note: 'Relaxed and easy' },
-      { bpm: 90, word: 'Steady', note: 'A comfortable, even pace' },
-      { bpm: 110, word: 'Fast', note: 'Quicker, more effort' },
-    ],
-    tapToHear: 'Tap to hear',
-    playing: 'Playing. Tap to stop',
-    unit: 'BPM',
-  },
-
-  step4: {
     body:
       'Every workout starts at a suggested speed. Try it, then listen to your body and go slower or faster. Let’s try it together now.',
     intro: 'Sit or stand, and **march your feet in place**, one step on each beat.',
@@ -139,7 +117,7 @@ export const content = {
     again: 'Try again',
   },
 
-  step5: {
+  step4: {
     items: [
       { icon: 'form', text: 'Good form matters more than keeping up with the beat.' },
       { icon: 'stop', text: 'If you feel pain, dizzy or out of breath, stop and rest.' },

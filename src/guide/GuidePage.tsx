@@ -8,13 +8,12 @@ import { StepSection } from './components/StepSection';
 import { IntroVideo } from './components/IntroVideo';
 import { Step1Beat } from './steps/Step1Beat';
 import { Step2Move } from './steps/Step2Move';
-import { Step3Speed } from './steps/Step3Speed';
-import { Step4Pace } from './steps/Step4Pace';
-import { Step5Safety } from './steps/Step5Safety';
+import { Step3Pace } from './steps/Step3Pace';
+import { Step4Safety } from './steps/Step4Safety';
 import './GuidePage.css';
 
 const STEP_IDS = STEPS.map((s) => s.id);
-/** Sections tracked by the top bar: intro (0), steps (1–5), closing (6). */
+/** Sections tracked by the top bar: intro (0), steps (1–4), closing (5). */
 const TRACKED_SECTIONS = ['intro', ...STEP_IDS, 'closing'];
 
 /**
@@ -87,13 +86,10 @@ export function GuidePage() {
             <Step2Move />
           </StepSection>
           <StepSection n={3} body={content.step3.body}>
-            <Step3Speed />
+            <Step3Pace />
           </StepSection>
-          <StepSection n={4} body={content.step4.body}>
-            <Step4Pace />
-          </StepSection>
-          <StepSection n={5}>
-            <Step5Safety />
+          <StepSection n={4}>
+            <Step4Safety />
           </StepSection>
 
           <section id="closing" className="reveal" aria-labelledby="closing-title">

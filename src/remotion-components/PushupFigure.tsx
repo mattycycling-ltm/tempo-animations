@@ -193,7 +193,7 @@ export const PushupFigure: React.FC<{
           y1={elbowY}
           x2={handX}
           y2={handY}
-          stroke={C_BODY}
+          stroke={bodyColor}
           strokeWidth={SW_ARM}
           strokeLinecap="round"
         />

@@ -13,16 +13,18 @@ export default function DemoPlayer({
   playerRef,
   exercise,
   bpm,
+  beatsPerRep,
   durationInFrames,
 }: {
   playerRef: Ref<PlayerRef>;
   exercise: GuideExercise;
   bpm: number;
+  beatsPerRep: number;
   durationInFrames: number;
 }) {
   const inputProps = useMemo(
-    () => ({ exercise: exercise.id, bpm, top: exercise.frame.top, scale: exercise.frame.scale }),
-    [exercise, bpm],
+    () => ({ exercise: exercise.id, bpm, top: exercise.frame.top, scale: exercise.frame.scale, beatsPerRep }),
+    [exercise, bpm, beatsPerRep],
   );
 
   return (

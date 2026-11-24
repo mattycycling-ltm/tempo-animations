@@ -22,30 +22,33 @@ export interface DemoProps {
   top: number;
   /** Zoom of the figure (from exercises.ts). */
   scale: number;
+  /** Beats per rep for the chosen count (push-ups and dips can be 2 or 4). */
+  beatsPerRep: number;
 }
 
-function Figure({ exercise, bpm, top }: { exercise: WorkoutType; bpm: number; top: number }) {
+function Figure({ exercise, bpm, top, beatsPerRep }: Omit<DemoProps, 'scale'>) {
   const base = { startFrame: 0, bpm, top };
+  const twoOrFour = beatsPerRep === 2 ? 2 : 4;
   switch (exercise) {
     case 'walking':  return <WalkingFigure {...base} />;
     case 'running':  return <RunningFigure {...base} />;
-    case 'pushups':  return <PushupFigure {...base} beatsPerRep={4} />;
+    case 'pushups':  return <PushupFigure {...base} beatsPerRep={twoOrFour} />;
     case 'pullups':  return <PullupFigure {...base} />;
     case 'abs':      return <SitupFigure {...base} />;
-    case 'dips':     return <DipsFigure {...base} />;
+    case 'dips':     return <DipsFigure {...base} beatsPerRep={twoOrFour} />;
     case 'burpees':  return <BurpeeFigure {...base} variant="FULL" />;
     case 'jumprope': return <JumpropeFigure {...base} />;
   }
 }
 
 /** Clean figure-only composition for the guide: no on-screen text, brand colors. */
-export function DemoComposition({ exercise, bpm, top, scale }: DemoProps) {
+export function DemoComposition({ exercise, bpm, top, scale, beatsPerRep }: DemoProps) {
   return (
     <FigureThemeContext.Provider value={MBS_FIGURE_THEME}>
       <AbsoluteFill style={{ backgroundColor: BRAND.surface }}>
         <Background />
         <AbsoluteFill style={{ transform: `scale(${scale})`, transformOrigin: '50% 50%' }}>
-          <Figure exercise={exercise} bpm={bpm} top={top} />
+          <Figure exercise={exercise} bpm={bpm} top={top} beatsPerRep={beatsPerRep} />
         </AbsoluteFill>
       </AbsoluteFill>
     </FigureThemeContext.Provider>

@@ -5,8 +5,8 @@ import { goToSection } from '../lib/hooks';
 import { RichText } from './RichText';
 
 /**
- * The frame around every step: "Step N of 5" badge, title, intro text, the
- * step's own content, and a big "Next: step N+1" button (not on the last step).
+ * The frame around every step: "N of 4" badge, title, intro text, the
+ * step's own content, and a big "Next: N+1 of 4" button (not on the last step).
  * Titles and ids come from STEPS in content.ts.
  */
 export function StepSection({ n, body, children }: { n: number; body?: string; children: ReactNode }) {

@@ -1,8 +1,8 @@
 # BeatSpeed Training Guide
 
-A single, step-by-step page that explains **training to the beat**. It is shown inside the **MyBeatSpeed** app (loaded in a webview), so it has no navigation, footer or other pages.
+A single page that explains **training to the beat**. It is shown inside the **MyBeatSpeed** app (loaded in a webview), so it has no navigation, footer or other pages.
 
-Written for everyone, including older users: 20px body text, high contrast, 56px+ buttons, plain words ("beats per minute" is always spelled out), no sound until the user taps for it, and a Pause button on the moving demo.
+Written for everyone, including older users: 20px body text, high contrast, 56px+ buttons, plain words ("beats-per-minute" is always spelled out), no sound until the user taps for it, and a Pause button on the moving demo.
 
 **Design system, components, accessibility and how to embed the page in the app: [`docs/DESIGN.md`](docs/DESIGN.md).**
 
@@ -24,12 +24,12 @@ Static site (`dist/`) — deploy anywhere and point the app's webview at it. Qui
 
 | Section | What it does |
 |---|---|
-| Top bar | Sticky; shows "Step N of 4" and a 4-part progress bar as you scroll |
+| Top bar | Sticky; shows "N of 4" and a 4-part progress bar as you scroll |
 | Intro + video | "Train to the beat." and the 1-minute intro video (tap to play) |
 | Steps overview | Four big tappable rows that jump to each step, plus "Start with step 1" |
 | 1 · Music has a beat | A pulsing 1-2-3-4 count at 60 BPM and "Hear the beat" |
-| 2 · Move on the beat | Pick one of 8 workouts (grid or ‹ › arrows), watch it move, see each beat light up, change speed without the figure jumping, optional beat sound |
-| 3 · Find your pace | **Pace finder**: march in place to a beat, answer Too hard / Just right / Too easy until it fits |
+| 2 · Move to the beat-count | Pick one of 8 workouts (grid or ‹ › arrows), watch it move, see each beat light up, change speed without the figure jumping, optional beat sound (higher on the last beat of each count; even for walking, running, jump rope). Push-ups and dips can be counted in 2 or 4 |
+| 3 · Find and set your pace | **Pace finder**: march in place to a beat, answer Too hard / Just right / Too easy until it fits |
 | 4 · Stay safe | Form first, stop if unwell, check with a doctor |
 | MyBeatSpeed | Bring the beat to your own music |
 
@@ -51,7 +51,7 @@ src/guide/
   lib/                 ← audio.ts (scheduled clicks, one sound at a time), useBeatClock.ts, hooks.ts (scrolling, visibility, reveal, deep links)
 src/useMetronome.ts    ← standalone Web Audio metronome hook (lookahead scheduler, can sync to a Remotion Player); kept for reuse, not used by the guide page
 src/remotion-components/ ← the stick-figure animation engine (shared with YouTube renders)
-public/videos/beatspeed-intro-720.mp4  ← intro video used by the page (3 MB, 720p)
+public/videos/intro-rev8-720.mp4  ← intro video used by the page (3 MB, 720p, 78 s)
 public/mbs-mark.png    ← MyBeatSpeed logo mark
 docs/DESIGN.md         ← design system and handoff (read this before changing the guide)
 ```
@@ -61,9 +61,9 @@ docs/DESIGN.md         ← design system and handoff (read this before changing 
 - **Workouts:** `src/guide/exercises.ts`. The beat words (e.g. Down · Down · Up · Up) follow the timing coded in each `*Figure.tsx`, so change them together. `frame.top` / `frame.scale` position the figure inside its 1080×1080 square.
 - **Copy:** every word on the page is in `src/guide/content.ts` (`**bold**` works in the step texts). Length limits and writing style: `docs/DESIGN.md` → Content and copy.
 - **Look:** colors, type, spacing and motion are tokens in `src/guide/design/tokens.css`. Don't hard-code them anywhere else.
-- **Video:** replace `public/videos/beatspeed-intro-720.mp4` and the poster `beatspeed-intro-poster.jpg`. Give a replaced file a new name (and update `content.ts`) so phones don't keep showing the cached old one. Captions: set `video.captions` in `content.ts`. To re-encode a new master:
+- **Video:** replace `public/videos/intro-rev8-720.mp4` and the poster `intro-rev8-poster.jpg`. Give a replaced file a new name (and update `content.ts`) so phones don't keep showing the cached old one. Captions: set `video.captions` in `content.ts`. To re-encode a new master:
   ```bash
-  ffmpeg -i master.mp4 -vf scale=1280:-2 -c:v libx264 -crf 26 -preset slow -pix_fmt yuv420p -movflags +faststart -c:a aac -b:a 128k public/videos/beatspeed-intro-720.mp4
+  ffmpeg -i master.mp4 -vf scale=1280:-2 -c:v libx264 -crf 26 -preset slow -pix_fmt yuv420p -movflags +faststart -c:a aac -b:a 128k public/videos/intro-rev8-720.mp4
   ```
 
 ### Brand

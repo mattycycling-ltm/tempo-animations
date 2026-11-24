@@ -4,7 +4,7 @@ import { cx } from '../lib/cx';
 import { Chip } from './ui';
 
 /**
- * Sticky top bar: brand on the left, "Step N of 5" on the right, and a
+ * Sticky top bar: brand on the left, "N of 4" on the right, and a
  * progress line underneath.
  * `current`: 0 = intro, 1…STEPS.length = that step, above that = finished.
  */
@@ -21,7 +21,7 @@ export function Topbar({ current }: { current: number }) {
             <span className="topbar-name-full">{content.brand}</span>
             <span className="topbar-name-short">{content.brandShort}</span>
           </span>
-          <Chip icon={done ? <Check aria-hidden /> : undefined}>{label}</Chip>
+          {label && <Chip icon={done ? <Check aria-hidden /> : undefined}>{label}</Chip>}
         </div>
         <div className="progress" aria-hidden>
           {STEPS.map((s, i) => (

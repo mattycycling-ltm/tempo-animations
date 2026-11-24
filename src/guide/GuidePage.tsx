@@ -37,15 +37,11 @@ export function GuidePage() {
         <main>
           <div id="intro">
             <section className="hero" aria-labelledby="hero-title">
-              <Chip>{hero.eyebrow}</Chip>
+              <Chip icon={<Clock aria-hidden />}>{hero.eyebrow}</Chip>
               <h1 id="hero-title" className="hero-title">
                 {hero.titleStart} <span className="grad-text">{hero.titleAccent}</span>
               </h1>
               <p className="hero-lead">{hero.lead}</p>
-              <p className="hero-meta">
-                <Clock aria-hidden />
-                {hero.duration}
-              </p>
               <IntroVideo />
             </section>
 

@@ -20,7 +20,7 @@ import {
 } from 'lucide-react';
 import type { WorkoutType } from '../../types';
 import { content } from '../content';
-import { GUIDE_EXERCISES, BPM_STEP, paceWord, type GuideExercise } from '../exercises';
+import { GUIDE_EXERCISES, BPM_STEP, paceWord, type CountOption, type GuideExercise } from '../exercises';
 import { DEMO_FPS } from '../demo/constants';
 import { playTick, useSoundOwner } from '../lib/audio';
 import { scrollToEl, useInView, usePageVisible } from '../lib/hooks';
@@ -45,11 +45,17 @@ const ICONS: Record<WorkoutType, React.ReactElement> = {
   burpees:  <Zap aria-hidden />,
 };
 
-/** Frame maths for one exercise at one tempo. The loop is a whole number of counts. */
-function timing(ex: GuideExercise, bpm: number) {
+/** Frame maths for one count at one tempo. The loop is a whole number of counts. */
+function timing(ex: GuideExercise, opt: CountOption, bpm: number) {
   const framesPerBeat = DEMO_FPS * (60 / bpm);
-  const loopBeats = Math.max(ex.beatWords.length, ex.beatsPerRep, 4) * 2;
-  return { framesPerBeat, durationInFrames: Math.round(framesPerBeat * loopBeats), count: ex.beatWords.length };
+  const loopBeats = Math.max(opt.beatWords.length, opt.beatsPerRep, 4) * 2;
+  return {
+    framesPerBeat,
+    durationInFrames: Math.round(framesPerBeat * loopBeats),
+    count: opt.beatWords.length,
+    // Sound off on the last beat of the count, except for a continuous beat.
+    accent: !ex.continuous,
+  };
 }
 
 function wrap(i: number) {
@@ -63,6 +69,8 @@ function wrap(i: number) {
  * Smoothness details:
  * - Changing speed keeps the figure exactly where it was in its move (no restart).
  * - The click sound is scheduled from the animation's own frames, so it can't drift.
+ * - The last beat of each count sounds higher ("sound off on the 4"), except
+ *   for continuous workouts (walking, running, jump rope).
  * - The animation pauses when off screen or when the app is in the background.
  */
 export function Step2Move() {
@@ -70,6 +78,8 @@ export function Step2Move() {
   const [bpmById, setBpmById] = useState<Record<string, number>>(() =>
     Object.fromEntries(GUIDE_EXERCISES.map((e) => [e.id, e.defaultBpm])),
   );
+  // Which count is chosen per workout (index into its `counts`).
+  const [countById, setCountById] = useState<Record<string, number>>({});
   const [userPaused, setUserPaused] = useState(false);
   const [soundOn, setSoundOn] = useSoundOwner('step-2');
   const [beat, setBeat] = useState(0);
@@ -86,8 +96,10 @@ export function Step2Move() {
   const ex = GUIDE_EXERCISES[index];
   const prev = GUIDE_EXERCISES[wrap(index - 1)];
   const next = GUIDE_EXERCISES[wrap(index + 1)];
+  const countIndex = countById[exerciseId] ?? 0;
+  const opt = ex.counts[countIndex];
   const bpm = bpmById[exerciseId];
-  const t = timing(ex, bpm);
+  const t = timing(ex, opt, bpm);
   const atMin = bpm <= ex.minBpm;
   const atMax = bpm >= ex.maxBpm;
 
@@ -95,23 +107,51 @@ export function Step2Move() {
   const timingRef = useRef(t);
   const soundRef = useRef(soundOn);
   const lastBeatRef = useRef(-1);
-  const cancelTickRef = useRef<() => void>(() => {});
+  // Beeps queued on the audio clock that haven't been cancelled yet.
+  const pendingTicksRef = useRef<Array<{ cancel: () => boolean; at: number }>>([]);
+  // When the last queued beep plays (performance.now() ms), so none is queued twice.
+  const lastQueuedAtRef = useRef(-Infinity);
   const pendingSeekRef = useRef<number | null>(null);
 
-  /** Queue the click for the next beat boundary after `frame`. */
-  const armTick = useCallback((p: PlayerRef, frame: number) => {
-    cancelTickRef.current();
-    if (!soundRef.current || !p.isPlaying()) return;
-    const { framesPerBeat, durationInFrames, count } = timingRef.current;
-    const nextBeat = Math.floor(frame / framesPerBeat) + 1;
-    let nextFrame = nextBeat * framesPerBeat;
-    let nextIndex = nextBeat % count;
-    if (nextFrame >= durationInFrames) {
-      nextFrame = durationInFrames; // the loop restarts on beat 1
-      nextIndex = 0;
+  /**
+   * Silence every queued beep (pause, seek, sound off, workout change). A beep
+   * that has already started (it can start up to ~0.2s before its beat, to
+   * make up for speaker delay) is left to finish, and remembered, so queueing
+   * again right after can't play that beat twice.
+   */
+  const cancelTicks = useCallback(() => {
+    let stillPlaying = -Infinity;
+    for (const tick of pendingTicksRef.current) {
+      if (!tick.cancel()) stillPlaying = Math.max(stillPlaying, tick.at);
     }
-    cancelTickRef.current = playTick(nextIndex === 0, (nextFrame - frame) / DEMO_FPS);
+    pendingTicksRef.current = [];
+    lastQueuedAtRef.current = stillPlaying;
   }, []);
+
+  /**
+   * Keep the beeps for the next two beat boundaries after `frame` queued on
+   * the audio clock. On a normal beat (`keep`), beeps already queued are left
+   * alone, so a beep isn't cancelled just as the picture reaches its beat, and
+   * a stutter in the picture (up to a beat long) can't drop a beat.
+   */
+  const armTick = useCallback((p: PlayerRef, frame: number, keep = false) => {
+    if (!keep) cancelTicks();
+    if (!soundRef.current || !p.isPlaying()) return;
+    const { framesPerBeat, durationInFrames, count, accent } = timingRef.current;
+    const loopBeats = Math.round(durationInFrames / framesPerBeat); // a whole number of counts
+    const now = performance.now();
+    const firstBeat = Math.floor(frame / framesPerBeat) + 1;
+    for (let k = firstBeat; k <= firstBeat + 1; k++) {
+      // Past the end, the loop starts again on beat 1.
+      const atFrame = k >= loopBeats ? durationInFrames + (k - loopBeats) * framesPerBeat : k * framesPerBeat;
+      const delaySec = (atFrame - frame) / DEMO_FPS;
+      const at = now + delaySec * 1000;
+      if (at <= lastQueuedAtRef.current + (framesPerBeat / DEMO_FPS) * 500) continue; // already queued
+      lastQueuedAtRef.current = at;
+      const cancel = playTick(accent && k % count === count - 1, delaySec);
+      pendingTicksRef.current = [...pendingTicksRef.current.slice(-3), { cancel, at }];
+    }
+  }, [cancelTicks]);
 
   useLayoutEffect(() => {
     timingRef.current = t;
@@ -134,9 +174,9 @@ export function Step2Move() {
       if (b === lastBeatRef.current) return;
       lastBeatRef.current = b;
       setBeat(b % count);
-      armTick(player, e.detail.frame);
+      armTick(player, e.detail.frame, true);
     };
-    const onPause = () => cancelTickRef.current();
+    const onPause = () => cancelTicks();
     const onPlay = () => armTick(player, player.getCurrentFrame());
     player.addEventListener('frameupdate', onFrame);
     player.addEventListener('pause', onPause);
@@ -145,9 +185,9 @@ export function Step2Move() {
       player.removeEventListener('frameupdate', onFrame);
       player.removeEventListener('pause', onPause);
       player.removeEventListener('play', onPlay);
-      cancelTickRef.current();
+      cancelTicks();
     };
-  }, [player, armTick]);
+  }, [player, armTick, cancelTicks]);
 
   // Play only while someone can see it (saves battery, keeps the phone cool).
   useEffect(() => {
@@ -159,12 +199,12 @@ export function Step2Move() {
   useEffect(() => {
     soundRef.current = soundOn;
     if (soundOn && player?.isPlaying()) armTick(player, player.getCurrentFrame());
-    else cancelTickRef.current();
-  }, [soundOn, player, armTick]);
+    else cancelTicks();
+  }, [soundOn, player, armTick, cancelTicks]);
 
   const selectExercise = (id: WorkoutType, { reveal }: { reveal: boolean }) => {
     if (id === exerciseId) return;
-    cancelTickRef.current();
+    cancelTicks();
     setExerciseId(id);
     setBeat(0);
     if (reveal) {
@@ -175,11 +215,18 @@ export function Step2Move() {
     }
   };
 
+  const selectCount = (i: number) => {
+    if (i === countIndex) return;
+    cancelTicks();
+    setCountById((prevCounts) => ({ ...prevCounts, [exerciseId]: i }));
+    setBeat(0);
+  };
+
   const changeBpm = (delta: number) => {
     const nextBpm = Math.min(ex.maxBpm, Math.max(ex.minBpm, bpm + delta));
     if (nextBpm === bpm) return;
     if (player) {
-      const nextTiming = timing(ex, nextBpm);
+      const nextTiming = timing(ex, opt, nextBpm);
       const phase = player.getCurrentFrame() / t.framesPerBeat;
       pendingSeekRef.current = Math.round(phase * nextTiming.framesPerBeat) % nextTiming.durationInFrames;
     }
@@ -235,7 +282,6 @@ export function Step2Move() {
             onClick={() => selectExercise(prev.id, { reveal: false })}
           />
           <div className="demo-head-text" aria-live="polite">
-            <p className="demo-counter">{c.counter(index + 1, GUIDE_EXERCISES.length)}</p>
             <h3 className="demo-title">{ex.name}</h3>
           </div>
           <IconButton
@@ -244,12 +290,27 @@ export function Step2Move() {
             onClick={() => selectExercise(next.id, { reveal: false })}
           />
         </div>
-        <p className="demo-howto">{ex.howTo}</p>
+        {ex.counts.length > 1 && (
+          <div className="count-picker" role="group" aria-label={c.countGroup(ex.name)}>
+            {ex.counts.map((o, i) => (
+              <Button key={o.label} variant="secondary" aria-pressed={i === countIndex} onClick={() => selectCount(i)}>
+                {o.label}
+              </Button>
+            ))}
+          </div>
+        )}
+        <p className="demo-howto">{opt.howTo}</p>
 
         <div className="demo-stage">
           <Suspense fallback={<div className="demo-loading">{c.loading}</div>}>
-            <div key={exerciseId} className="stage-fade" role="img" aria-label={c.stageLabel(ex.name)}>
-              <DemoPlayer playerRef={setPlayer} exercise={ex} bpm={bpm} durationInFrames={t.durationInFrames} />
+            <div key={`${exerciseId}-${countIndex}`} className="stage-fade" role="img" aria-label={c.stageLabel(ex.name)}>
+              <DemoPlayer
+                playerRef={setPlayer}
+                exercise={ex}
+                bpm={bpm}
+                beatsPerRep={opt.beatsPerRep}
+                durationInFrames={t.durationInFrames}
+              />
             </div>
           </Suspense>
           {userPaused && (
@@ -265,11 +326,12 @@ export function Step2Move() {
         </div>
 
         {/* The lit-up count is visual only; screen readers get the words once. */}
-        <p className="visually-hidden">{c.count(ex.beatWords)}</p>
-        <ol className={cx('beats', `beats--${t.count}`)} aria-hidden>
-          {ex.beatWords.map((word, i) => (
+        <p className="visually-hidden">{c.count(opt.beatWords)}</p>
+        {/* A continuous beat shows words only (Step, Step…); counted workouts show numbers too. */}
+        <ol className={cx('beats', `beats--${t.count}`, ex.continuous && 'beats--words')} aria-hidden>
+          {opt.beatWords.map((word, i) => (
             <li key={i} className={cx('beat', i === beat && 'is-on')}>
-              <span className="beat-num">{i + 1}</span>
+              {!ex.continuous && <span className="beat-num">{i + 1}</span>}
               <span className="beat-word">{word}</span>
             </li>
           ))}

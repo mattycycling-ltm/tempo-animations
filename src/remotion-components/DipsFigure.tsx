@@ -16,18 +16,20 @@ import { solveIK } from "./kinematics";
 export const DipsFigure: React.FC<{
   startFrame: number;
   bpm: number;
+  /** 2 = down on one beat, up on the next; 4 = two beats down, two up. */
+  beatsPerRep?: 2 | 4;
   top?: string | number;
-}> = ({ startFrame, bpm, top = "10%" }) => {
+}> = ({ startFrame, bpm, beatsPerRep = 2, top = "10%" }) => {
   const frame = useCurrentFrame();
   const theme = useFigureTheme();
   const { fps } = useVideoConfig();
 
-  // 1 rep = 2 beats
+  // 1 rep = 2 beats (or 4 when counted slower)
   const beatFrames = fps * (60 / bpm);
-  const repFrames = beatFrames * 2;
+  const repFrames = beatFrames * beatsPerRep;
   const progress = (Math.max(0, frame - startFrame) % repFrames) / repFrames;
 
-  // Dips Timing (2 beats):
+  // Dips Timing (shown for 2 beats; a 4-beat rep keeps the same proportions):
   // 0.00 -> 0.40: Lowering phase (Beat 1)
   // 0.40 -> 0.50: Hold at bottom
   // 0.50 -> 0.90: Push back up (Beat 2)

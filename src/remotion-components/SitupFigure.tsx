@@ -27,17 +27,16 @@ export const SitupFigure: React.FC<{
   const frameInRep = Math.max(0, frame - startFrame) % repFrames;
   const progress = frameInRep / repFrames;
 
-  // Beat-synced situp with long holds to emphasize the counting:
-  //   beat 1 (progress 0 → 0.25):   crunch down to the back, hitting it on the count of 2
-  // Smooth, continuous pendulum swing. Reaches the bottom exactly at 0.5.
-  const baseRotation = interpolate(
-    progress,
-    [0, 0.5, 1],
-    [30, -60, 30], // Slight overshoot past -55 to tap the floor then pull right back
-    { easing: Easing.inOut(Easing.sin) } // Sine easing creates a perfect, continuous pendulum swing
-  );
-
-  const rotation = baseRotation;
+  // Beat-synced sit-up (Down, Down, Up, Up), with a natural, non-linear feel:
+  //   beats 1–2 (0 → 0.5): a controlled lowering that eases into the floor,
+  //                        touching down exactly on the count of 2 (0.5).
+  //   beats 3–4 (0.5 → 1): drive up fast off the floor, rise a touch past
+  //                        upright, then settle back: a small bounce at the top.
+  // -60 is lying back (tapping the floor), 30 is sitting up.
+  const rotation =
+    progress < 0.5
+      ? interpolate(progress, [0, 0.5], [30, -60], { easing: Easing.inOut(Easing.cubic) })
+      : interpolate(progress, [0.5, 1], [-60, 30], { easing: Easing.out(Easing.back(1.6)) });
 
   // Head lag: continuously fluid with the body
   const headLag = interpolate(

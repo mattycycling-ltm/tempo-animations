@@ -110,7 +110,7 @@ src/remotion-components/       stick-figure engine, shared with the YouTube rend
 src/types.ts                   WorkoutType
 src/useMetronome.ts            standalone metronome hook, kept for reuse (the guide doesn't use it)
 public/mbs-mark.png            logo mark
-public/videos/                 intro video (720p) and poster; also an unused 12.7 MB master (see §14)
+public/videos/                 intro video (720p) and poster
 ```
 
 **Where styles go:**
@@ -376,35 +376,35 @@ the text next to it. The three tones:
 ### BpmReadout
 
 ```tsx
-<BpmReadout aria-live="polite" bpm={95} unit="beats per minute" word="Steady" />
+<BpmReadout aria-live="polite" bpm={95} unit="beats-per-minute" word="Moderate" />
 ```
 
 | Prop | Default | Notes |
 |---|---|---|
 | `bpm` | | The number: 40px heavy, in `accent-text` |
 | `unit` | | Shown under the number, in subtle 16px |
-| `word` | | The pace word, 18px bold, e.g. "Steady" or "Steady · slowest" |
+| `word` | | The pace word, 18px bold, e.g. "Moderate" or "Slow · slowest" |
 | `size` | `'md'` | `'lg'` makes the number 48px |
 | `align` | `'center'` | `'start'` left-aligns it (used beside the Step 3 dot) |
 
 - **Pop:** the number scales from 1.15 to 1 over 250ms whenever it changes.
   The pop is off under reduced motion.
-- **Screen readers** hear "95 beats per minute Steady".
+- **Screen readers** hear "95 beats-per-minute Moderate".
 - **Live region:** add `aria-live="polite"` only when nothing else announces the
   change. Step 2 adds it; Step 3 doesn't, because its prompt already says the
   new speed.
 - **Pace words** come from `paceWord()` in `exercises.ts`. The bands are fixed
   so the words mean the same thing everywhere:
   - under 80: **Slow**
-  - 80–105: **Steady**
-  - over 105: **Fast**
+  - 80–105: **Moderate**
+  - over 105: **Faster**
 
 ### Page components
 
 | Component | What it does |
 |---|---|
 | `Topbar` | Sticky bar with the logo, the brand name, a chip and four progress segments. `current` is 0 for the intro, 1–4 for a step, and 5 for the closing ("All done"). The segments are decorative (`aria-hidden`), because the chip says the same thing in words. See [§6](#6-layout-and-breakpoints) for the brand name and screen size. |
-| `StepSection` | The frame of every step: a "Step N of 4" badge, the `h2` title (the focus target for jumps, `tabIndex={-1}`), an optional `body`, the step's own content, then the "Next: step N" tile (not on the last step). The id and title come from `STEPS[n - 1]`. |
+| `StepSection` | The frame of every step: an "N of 4" badge, the `h2` title (the focus target for jumps, `tabIndex={-1}`), an optional `body`, the step's own content, then the "Next: N of 4" tile (not on the last step). The id and title come from `STEPS[n - 1]`. |
 | `IntroVideo` | A branded cover with a big play button. Tapping it stops any beat, swaps in the player, moves focus to the player and calls `play()` inside the tap (see [§13](#13-embedding-in-the-mybeatspeed-app)). The video (`preload="none"`) and its poster don't download before the tap. Captions: set `content.video.captions`. |
 | `RichText` | Turns `**this**` into **bold**. Nothing else; keep copy plain. |
 
@@ -528,8 +528,15 @@ a phone gets the narrowest layout. The widths below are at the default text size
 
 - **One audio engine.** `lib/audio.ts` owns a single `AudioContext`.
   - The beep is a clean sine tone, 90ms long, with a 3ms fade-in so it never
-    pops: 1320 Hz and a little louder on the first beat of each count,
+    pops: 1320 Hz and a little louder on the **last** beat of each count
+    ("sound off on the 4", on the 2 for a 2-count, on the 8 for burpees),
     880 Hz on the others (a fifth apart, easy to tell apart).
+  - **Continuous beat:** walking, running and jump rope (`continuous: true`
+    in `exercises.ts`), Step 1 and the Step 3 pace finder (`accent: false`)
+    use the same beep on every beat.
+  - **No pops.** Cancelling a beep only silences one that hasn't started. One
+    already sounding finishes its 0.1s (cutting it off clicks), and Step 2
+    remembers it so the same beat is never queued twice.
   - Beeps are scheduled on the audio clock, so a busy main thread can't make
     them wobble.
   - **Heard on the beat.** Speakers, and Bluetooth especially (about 0.2s),
@@ -542,7 +549,7 @@ a phone gets the narrowest layout. The widths below are at the default text size
 - **One sound at a time.** `useSoundOwner(id)` returns `[isOn, setOn]`.
   - Turning one source on stops every other source and pauses any `<video>`.
   - When the intro video starts, it calls `stopAllSound()`.
-- **The beat clock.** `useBeatClock(bpm, count, { active, sound })` returns
+- **The beat clock.** `useBeatClock(bpm, count, { active, sound, accent })` returns
   `{ beat, tick }`.
   - The visual count runs on drift-corrected timers.
   - Each beep is queued one beat ahead on the audio clock.
@@ -552,9 +559,12 @@ a phone gets the narrowest layout. The widths below are at the default text size
     ahead of the sound.
   - `beat` is the position in the count (0-based); `tick` goes up by one on
     every beat. Key pulse animations by `tick` so they replay every beat.
-- **Step 2 is frame-locked.** There, the Remotion player keeps time. Each beep
-  is scheduled from the player's current frame (`armTick`), so sound and picture
-  can't drift apart. Changing the speed seeks to the same point in the move, so
+- **Step 2 is frame-locked.** There, the Remotion player keeps time. Beeps
+  are scheduled from the player's current frame (`armTick`), so sound and
+  picture can't drift apart. The next two beats are always queued, and a
+  normal beat never cancels a queued beep, so a stutter in the picture (up to
+  a beat long) can't drop a beat or move the accent. Pausing, seeking,
+  switching workout or count, and sound off cancel them all. Changing the speed seeks to the same point in the move, so
   the figure never jumps.
 - **Manners.** Every clock runs only while its card is on screen
   (`useInView`) **and** the app is in the foreground (`usePageVisible`). Copy
@@ -563,49 +573,50 @@ a phone gets the narrowest layout. The widths below are at the default text size
 ## 9. The steps, state by state
 
 ### Intro
-- **Hero:** chip "A simple guide", then the h1 "Train to *the beat.*" (the
-  accent words use the gradient), the lead paragraph and "Takes about 3 minutes".
+- **Hero:** chip "A simple guide" with a clock icon, then the h1 "Train to *the beat.*" (the
+  accent words use the gradient), and the lead paragraph.
 - **Video:** the cover shows a play button and "Watch the short video · 1 min".
   Tapping it plays the video inline, with native controls.
 - **Overview card:** four rows that jump to each step and focus its title,
-  plus a primary "Start with step 1" button.
+  plus a primary "Start with 1" button. Badges read "1 of 4" (no word "Step").
 
 ### Step 1 · Music has a beat
 | State | What's on screen | Notes |
 |---|---|---|
-| Idle | A dot counting 1-2-3-4 at 60 BPM (beat 1 brighter), with the numbers lighting up below | Silent. Runs only while visible. |
+| Idle | A pulsing dot that counts the beats at 60 BPM (1, 2, 3… 60), then a **one-minute bar**: 60 blocks, one fills on every beat ("23 beats"), so 60 beats fill one minute. Dot and bar always show the same number. Both start over after a minute or when scrolled away. No 1-2-3-4 here (client request): counts belong to the workouts. | Silent. Runs only while visible. The bar is decorative; the caption says it in words. |
 | Sound on | Button reads "Stop the sound" (outline look), with a hint about volume and silent mode | Starting it stops any other beat |
 
-### Step 2 · Move on the beat
-The step text also carries the speed idea: "More beats per minute means
+### Step 2 · Move to the beat-count
+The step text also carries the speed idea: "More beats-per-minute means
 faster. Fewer means slower."
 
 | Part | Behavior |
 |---|---|
 | Picker | 8 tiles in a radio group. Tapping one selects it and scrolls the demo into view if the card's top is off screen or below 35% of the screen. With a keyboard: one Tab stop, and the arrow keys move the selection. |
-| Demo head | ‹ › go through the workouts and wrap around. "Workout N of 8" and the name are announced. |
+| Demo head | ‹ › go through the workouts and wrap around. The name is announced. |
+| Count picker | Push-ups (4-count, 2-count) and dips (2-count, 4-count) show toggle buttons under the name; the first is the default. Each count has its own how-to, beat words and figure timing (`counts` in `exercises.ts`). |
 | Stage | Square Remotion animation, loaded lazily. Until it arrives, a same-size "Loading the workouts…" box holds its place, so nothing jumps. It fades in on change. |
-| Count | One cell per beat word (2, 4 or 8); the current beat is lit. Screen readers get the words once, as a sentence. |
+| Count | One cell per beat word (2, 4 or 8); the current beat is lit. Counted workouts show numbers and words; continuous ones (walking, running, jump rope) show words only. Screen readers get the words once, as a sentence. |
 | Speed | Slower / Faster change the speed by 5 BPM within the workout's range, and disable at the limits. The readout adds "· slowest" / "· fastest" there. The figure keeps its place in the move. |
 | Sound | "Turn on beat sound" / "Turn off beat sound" (secondary, `active` when on). The beeps are locked to the animation frames. |
 | Pause | "Pause" / "Play". While paused, the stage is dimmed and shows "Paused. Tap to play" (tap anywhere on the stage; keyboard users use the Play button). |
 | Auto-pause | The animation stops when scrolled away or when the app goes to the background. |
 
-### Step 3 · Find your pace
+### Step 3 · Find and set your pace
 | State | What's on screen | Focus |
 |---|---|---|
 | Idle | "Sit or stand, and march your feet in place…", then a primary "Start the beat" | |
 | Going | A pulsing dot, the big readout (starts at 100), and the prompt "March along. How does it feel?". Three answers: **Too hard** (−10) · **Just right** · **Too easy** (+10). A ghost sound toggle sits below. | Moves to the prompt |
-| At a limit | The prompt says "This is the slowest speed. Take a rest if you need one." (60) or "This is the fastest speed here." (140) | |
-| Found | ✓, then "Your pace today: **N beats per minute**", an explanation, and a secondary "Try again" (restarts at 100) | Moves to the result |
+| At a limit | The prompt says "This is the slowest speed. Take a rest if you need one." (70) or "This is the fastest speed here." (150) | |
+| Found | ✓, then "Your pace today: **N beats-per-minute**", an explanation, and a secondary "Try again" (restarts at 100) | Moves to the result |
 
 ### Step 4 · Stay safe
 Four rows, each a soft icon circle plus one sentence, inside an accent card. The
 page doesn't change them.
 
 ### Closing
-A glow card with the logo, "Bring the beat to *your music.*" and a ghost "Go
-back to step 1".
+A glow card with the logo, "Bring the beat to *your music.*" and a ghost "Back
+to the start".
 
 ## 10. Content and copy
 
@@ -617,12 +628,13 @@ back to step 1".
   `RichText`). Anywhere else the asterisks would show, so wrap that text in
   `<RichText>` first.
 - **Numbers and names:** text with a number or a name in it is a function
-  (`step: (n) => \`Step ${n} of 5\``).
-- **The step count** comes from `STEPS.length`, so "4 easy steps" and "Step 2
-  of 4" update by themselves. **"Takes about 3 minutes"** does not.
+  (`step: (n) => \`${n} of 4\``).
+- **The step count** comes from `STEPS.length`, so "2 of 4" updates by itself.
+  The page never shows the word "step" (client request); keep it that way.
+  The top bar has no chip before step 1 (`topbar.intro` is empty).
 
 **Writing style:** short sentences, everyday words, one idea per line. Say
-"beats per minute" in full. The abbreviation **BPM** is introduced in Step 1 and
+"beats-per-minute" in full (with hyphens). The abbreviation **BPM** is introduced in Step 1 and
 used only where space is tight. Talk to the reader ("you"), and
 be encouraging, never judging.
 
@@ -679,9 +691,8 @@ be encouraging, never judging.
    - the top bar chip and progress;
    - the overview list;
    - the "Next" buttons;
-   - the deep link `#step-6`;
-   - "N easy steps".
-5. Update by hand: `hero.duration` ("Takes about 3 minutes") and the README.
+   - the deep link `#step-6`.
+5. Update the README by hand.
 6. If the step makes sound, use `useSoundOwner('step-6')` and `useBeatClock`,
    with `active` gated on `useInView` and `usePageVisible`.
 
@@ -729,7 +740,7 @@ There are no dialogs and no focus traps.
 ### Focus management
 | Action | Focus goes to |
 |---|---|
-| Overview row, "Next: step N", "Start with step 1", "Go back to step 1", a deep link | That step's title (`h2`, no visible ring) |
+| Overview row, "Next: N of 4", "Start with 1", "Back to the start", a deep link | That step's title (`h2`, no visible ring) |
 | Video cover tapped | The video player |
 | Step 3 "Start the beat" / "Try again" | The prompt ("March along…") |
 | Step 3 "Just right" | The result ("Your pace today…") |
@@ -835,9 +846,7 @@ There are no dialogs and no focus traps.
 
 | Item | Why it matters | Where |
 |---|---|---|
-| Re-render the intro video in MyBeatSpeed magenta | It predates the magenta palette | `public/videos/` |
 | Add captions if the video has speech | WCAG 1.2.2 | `content.video.captions` |
-| Delete the unused 12.7 MB master `beatspeed-intro.mp4` | It's copied into every deploy, and nothing uses it | `public/videos/` |
 | Test on real phones (iOS WKWebView, Android WebView), with VoiceOver and TalkBack, and **by ear** (click timing, Bluetooth delay) | Only browser emulation has been done | |
 | Self-host Inter (for example with `@fontsource/inter`) | No Google request (privacy, GDPR); works offline and under a strict CSP | `index.html` |
 | Link the closing card into the app's music feature | Today the page ends without a next action in the app | `GuidePage.tsx` closing; needs the app's URL scheme |

@@ -13,7 +13,7 @@ import './Step3Pace.css';
 const c = content.step3;
 
 /** Suggested starting speed, limits and step size for the pace finder (BPM). */
-const PACE = { start: 100, min: 60, max: 140, step: 10 };
+const PACE = { start: 100, min: 70, max: 150, step: 10 };
 
 type Phase = 'idle' | 'going' | 'found';
 
@@ -29,7 +29,8 @@ export function Step3Pace() {
   const [phase, setPhase] = useState<Phase>('idle');
   const [note, setNote] = useState('');
   const [sound, setSound] = useSoundOwner('step-3');
-  const { tick } = useBeatClock(bpm, 4, { active: phase === 'going' && inView && visible, sound });
+  // A plain, even beat for marching: no higher beep on the 4.
+  const { tick } = useBeatClock(bpm, 4, { active: phase === 'going' && inView && visible, sound, accent: false });
 
   // The button you just pressed disappears when the phase changes, so move
   // focus to the new question or result. Keeps keyboard and screen-reader

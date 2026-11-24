@@ -46,9 +46,9 @@ function outputDelaySec(c: AudioContext) {
  * which can add a fifth of a second). Callers schedule at least one beat
  * ahead, which leaves room for that.
  */
-export function playTick(accent: boolean, delaySec = 0): () => void {
+export function playTick(accent: boolean, delaySec = 0): () => boolean {
   const c = getCtx();
-  if (!c) return () => {};
+  if (!c) return () => true;
   if (c.state === 'suspended') void c.resume();
   const t = c.currentTime + Math.max(0, delaySec - outputDelaySec(c));
   const osc = c.createOscillator();
@@ -61,13 +61,18 @@ export function playTick(accent: boolean, delaySec = 0): () => void {
   osc.connect(env).connect(c.destination);
   osc.start(t);
   osc.stop(t + 0.1);
+  // Cancelling only silences a beep that hasn't started yet. One that is
+  // already sounding is left to finish its 0.1s: cutting it off mid-tone is
+  // what makes a click or pop. Returns false if the beep was left playing.
   return () => {
+    if (c.currentTime >= t) return false;
     try {
       osc.stop();
       osc.disconnect();
     } catch {
       // Already finished.
     }
+    return true;
   };
 }
 

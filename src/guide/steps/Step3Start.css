@@ -1,0 +1,41 @@
+/* Step 3 · Find and set your pace: lead paragraph + "As a start" workout list. */
+
+.start-lead {
+  color: var(--color-text-muted);
+  line-height: var(--line-height-body);
+}
+.start-title {
+  margin-top: var(--space-6);
+  margin-bottom: var(--space-4);
+  color: var(--color-accent-text);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-heavy);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.start-list {
+  list-style: none;
+  display: grid;
+  gap: var(--space-5);
+  padding: 0;
+}
+.start-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.start-text {
+  display: grid;
+  gap: 2px;
+  line-height: var(--line-height-snug);
+}
+.start-name {
+  color: var(--color-text);
+  font-weight: var(--font-weight-heavy);
+}
+.start-where {
+  color: var(--color-text-subtle);
+}
+.start-amount {
+  color: var(--color-text-muted);
+}

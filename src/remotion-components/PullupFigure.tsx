@@ -1,5 +1,5 @@
 import React from "react";
-import { Easing, interpolate, interpolateColors, useCurrentFrame, useVideoConfig } from "remotion";
+import { interpolate, interpolateColors, useCurrentFrame, useVideoConfig } from "remotion";
 import {
   FIGURE_WIDTH,
   FIGURE_VIEWBOX,
@@ -12,6 +12,7 @@ import {
   useFigureTheme,
 } from "./figureConstants";
 import { solveIK } from "./kinematics";
+import { glideMotion } from "./beatMotion";
 
 export const PullupFigure: React.FC<{
   startFrame: number;
@@ -27,27 +28,12 @@ export const PullupFigure: React.FC<{
   const repFrames  = beatFrames * 4;
   const progress   = (Math.max(0, frame - startFrame) % repFrames) / repFrames;
 
-  // Timed segments for a realistic 4-beat pull-up concentric/eccentric cycle:
-  // 0.00 -> 0.10: Tension / prep hang at bottom
-  // 0.10 -> 0.45: Strong concentric pull up
-  // 0.45 -> 0.55: Squeeze / hold at the top
-  // 0.55 -> 0.90: Controlled eccentric descent
-  // 0.90 -> 1.00: Dead hang reset at bottom
-  let pull = 0;
-  if (progress < 0.10) {
-    pull = 0;
-  } else if (progress < 0.45) {
-    const t = (progress - 0.10) / 0.35;
-    pull = Easing.out(Easing.cubic)(t); // explosive/strong pull up
-  } else if (progress < 0.55) {
-    pull = 1;
-  } else if (progress < 0.90) {
-    const t = (progress - 0.55) / 0.35;
-    const eased = Easing.inOut(Easing.quad)(t); // smooth lowering
-    pull = interpolate(eased, [0, 1], [1, 0]);
-  } else {
-    pull = 0;
-  }
+  // Pull-up on the beat count (Up, Up, Down, Down), starting from a hang.
+  // 1-2 up, 3-4 down: one smooth glide up, chin over the bar while count 2
+  // is lit, then down to a full hang while count 4 is lit. Never a stop
+  // halfway.
+  // pull: 0 = hanging, 1 = chin over the bar.
+  const pull = glideMotion(progress, [0, 1, 0], 0.875);
 
   const bodyY = interpolate(pull, [0, 1], [0, -55]);
 

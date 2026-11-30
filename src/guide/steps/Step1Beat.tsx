@@ -11,67 +11,55 @@ import './Step1Beat.css';
 
 const c = content.step1;
 
-const BPM = 60;
-
-/** Beats in one minute at this speed: the bar fills in exactly one minute. */
-const MINUTE_BEATS = BPM;
+const BPM = 80;
+const COUNT = 4;
 
 /**
- * Step 1: see the beat and hear it: one even, continuous beat. The pulsing dot
- * counts the beats (1, 2, 3… 60) and the one-minute bar fills one block per
- * beat, so both say the same thing: 60 beats in one minute is 60 BPM.
- * There's deliberately no 1-2-3-4 here; counts belong to the workouts.
+ * Step 1: see the beat and hear it, as a 4-count example at 80 BPM (TTTB
+ * Revisions 2). The pulsing dot and the row of four count 1-2-3-4. The sound
+ * has a higher accent beep on the 4, so you can hear where each count ends.
+ * Under the card, a note that most fitness music is in a 4-count.
  */
 export function Step1Beat() {
   const cardRef = useRef<HTMLDivElement>(null);
   const inView = useInView(cardRef);
   const visible = usePageVisible();
   const [sound, setSound] = useSoundOwner('step-1');
-  // `beat` is the position within the minute (0–59); -1 tick = waiting for the first beat.
-  const { beat, tick } = useBeatClock(BPM, MINUTE_BEATS, { active: inView && visible, sound, accent: false });
-  const counted = tick < 0 ? 0 : beat + 1;
+  // `beat` is the position in the 4-count; `tick` counts every beat (-1 = waiting for the first).
+  const { beat, tick } = useBeatClock(BPM, COUNT, { active: inView && visible, sound });
 
   return (
-    <Card center ref={cardRef} className="beat-card">
-      <div className="pulse-ring" aria-hidden>
-        <span key={tick} className={cx('pulse-dot', tick < 0 && 'is-waiting')}>
-          {counted || ''}
-        </span>
-      </div>
-      <MinuteBar filled={counted} />
-      <p className="pulse-caption">
-        <RichText text={c.caption} />
+    <>
+      <Card center ref={cardRef} className="beat-card">
+        <div className="pulse-ring" aria-hidden>
+          <span key={tick} className={cx('pulse-dot', tick < 0 && 'is-waiting')}>
+            {beat + 1}
+          </span>
+        </div>
+        <ol className="pulse-count" aria-hidden>
+          {Array.from({ length: COUNT }, (_, i) => (
+            <li key={i} className={cx(tick >= 0 && i === beat && 'is-on')}>
+              {i + 1}
+            </li>
+          ))}
+        </ol>
+        <p className="pulse-caption">
+          <RichText text={c.caption} />
+        </p>
+        <Button
+          variant="primary"
+          active={sound}
+          icon={sound ? <VolumeX aria-hidden /> : <Volume2 aria-hidden />}
+          onClick={() => setSound(!sound)}
+        >
+          {sound ? c.stopSound : c.hear}
+        </Button>
+        {sound && <p className="sound-hint">{c.soundHint}</p>}
+      </Card>
+      {/* Under the card: most fitness music is in 4. */}
+      <p className="step-body four-count-note">
+        <RichText text={c.fourCount} />
       </p>
-      <Button
-        variant="primary"
-        active={sound}
-        icon={sound ? <VolumeX aria-hidden /> : <Volume2 aria-hidden />}
-        onClick={() => setSound(!sound)}
-      >
-        {sound ? c.stopSound : c.hear}
-      </Button>
-      {sound && <p className="sound-hint">{c.soundHint}</p>}
-    </Card>
-  );
-}
-
-/** One minute as a bar of 60 blocks. Each beat fills the next block; it starts over after a minute. */
-function MinuteBar({ filled }: { filled: number }) {
-  return (
-    <div className="minute" aria-hidden>
-      <div className="minute-head">
-        <span>{c.minute}</span>
-        <strong className="minute-count">{c.beatsSoFar(filled)}</strong>
-      </div>
-      <ol className="minute-bar">
-        {Array.from({ length: MINUTE_BEATS }, (_, i) => (
-          <li key={i} className={cx(i < filled && 'is-filled', i === filled - 1 && 'is-now')} />
-        ))}
-      </ol>
-      <div className="minute-scale">
-        <span>{c.minuteStart}</span>
-        <span>{c.minuteEnd}</span>
-      </div>
-    </div>
+    </>
   );
 }

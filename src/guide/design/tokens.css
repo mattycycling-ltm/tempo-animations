@@ -137,7 +137,7 @@
                                         top bar (GuidePage.css)
      min-width: 640px   tablets and up  wider gutter (below)
    Components change layout with container queries in rem, so they follow
-   their own width and the reader's text size (Step2Move.css, Step3Pace.css).
+   their own width and the reader's text size (Step2Move.css).
    See docs/DESIGN.md → Layout.
    ───────────────────────────────────────────────────────────────────────── */
 

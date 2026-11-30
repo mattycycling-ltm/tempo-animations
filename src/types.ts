@@ -10,7 +10,8 @@ export type WorkoutType =
   | 'burpees'
   | 'running'
   | 'walking'
-  | 'jumprope';
+  | 'jumprope'
+  | 'squats';
 
 export type BurpeeVariant = 'SIMPLE' | 'MODERATE' | 'FULL';
 

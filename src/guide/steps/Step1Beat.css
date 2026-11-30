@@ -1,4 +1,4 @@
-/* Step 1 · Music has a beat: counting pulse, one-minute bar, sound. */
+/* Step 1 · Music has a beat: 4-count pulse, sound. */
 
 .pulse-ring {
   display: grid;
@@ -26,6 +26,31 @@
   animation: none;
 }
 
+.pulse-count {
+  list-style: none;
+  display: flex;
+  gap: var(--space-3);
+  padding: 0;
+}
+.pulse-count li {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: 50%;
+  color: var(--color-text-subtle);
+  font-weight: var(--font-weight-heavy);
+  transition:
+    background-color var(--duration-instant) linear,
+    border-color var(--duration-instant) linear,
+    color var(--duration-instant) linear;
+}
+.pulse-count li.is-on {
+  border-color: var(--color-accent);
+  background: var(--color-accent-strong);
+  color: var(--color-on-accent);
+}
 .pulse-caption {
   color: var(--color-text-muted);
 }
@@ -35,47 +60,8 @@
   font-size: var(--font-size-sm);
 }
 
-/* One minute as 60 blocks; one fills on every beat. */
-.minute {
-  width: 100%;
-}
-.minute-head,
-.minute-scale {
-  display: flex;
-  justify-content: space-between;
-  color: var(--color-text-subtle);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-}
-.minute-head {
-  margin-bottom: var(--space-2);
-}
-.minute-count {
-  color: var(--color-accent-text);
-  font-weight: var(--font-weight-heavy);
-  font-variant-numeric: tabular-nums;
-}
-.minute-bar {
-  list-style: none;
-  display: grid;
-  grid-template-columns: repeat(60, 1fr);
-  gap: 1px;
-  height: 32px;
-  padding: 3px;
-  border: var(--border-width) solid var(--color-border-strong);
-  border-radius: var(--radius-sm);
-}
-.minute-bar li {
-  border-radius: 1px;
-  background: var(--color-surface-raised);
-  transition: background-color var(--duration-instant) linear;
-}
-.minute-bar li.is-filled {
-  background: var(--color-accent);
-}
-.minute-bar li.is-now {
-  background: var(--color-text);
-}
-.minute-scale {
-  margin-top: var(--space-1);
+
+/* The 4-count note under the card: clear room above and below it. */
+.four-count-note {
+  margin-block: var(--space-8);
 }

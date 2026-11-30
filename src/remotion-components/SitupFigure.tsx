@@ -9,6 +9,7 @@ import {
   FIGURE_WIDTH,
   useFigureTheme,
 } from "./figureConstants";
+import { glideMotion } from "./beatMotion";
 
 export const SitupFigure: React.FC<{
   startFrame: number;
@@ -27,16 +28,13 @@ export const SitupFigure: React.FC<{
   const frameInRep = Math.max(0, frame - startFrame) % repFrames;
   const progress = frameInRep / repFrames;
 
-  // Beat-synced sit-up (Down, Down, Up, Up), with a natural, non-linear feel:
-  //   beats 1–2 (0 → 0.5): a controlled lowering that eases into the floor,
-  //                        touching down exactly on the count of 2 (0.5).
-  //   beats 3–4 (0.5 → 1): drive up fast off the floor, rise a touch past
-  //                        upright, then settle back: a small bounce at the top.
-  // -60 is lying back (tapping the floor), 30 is sitting up.
-  const rotation =
-    progress < 0.5
-      ? interpolate(progress, [0, 0.5], [30, -60], { easing: Easing.inOut(Easing.cubic) })
-      : interpolate(progress, [0.5, 1], [-60, 30], { easing: Easing.out(Easing.back(1.6)) });
+  // Sit-up on the beat count, 1-2 down, 3-4 up: sitting up as count 1
+  // lights, one smooth glide down that reaches the floor while count 2 is
+  // still lit. Then a quicker glide up from count 3, back at the starting
+  // point (sitting up) halfway through count 4, and waiting there so count 1
+  // starts the next move down from the start. Never a stop halfway.
+  // -64 is lying back with the back flat on the floor, 30 is sitting up.
+  const rotation = glideMotion(progress, [30, -64, 30], [0.875, 0.75]);
 
   // Head lag: continuously fluid with the body
   const headLag = interpolate(
@@ -54,7 +52,7 @@ export const SitupFigure: React.FC<{
     { easing: Easing.inOut(Easing.sin) }
   );
 
-  // Glow peaks briefly when the rep is completed (back on the floor)
+  // Glow peaks briefly when the rep is completed (sitting up again)
   const bodyColor = interpolateColors(
     progress,
     [0, 0.05, 0.95, 1],
@@ -81,7 +79,7 @@ export const SitupFigure: React.FC<{
         style={{ height: 'auto', filter: `drop-shadow(0 0 ${glowAmount}px ${theme.glow})` }}
       >
         {/* Ground */}
-        <line x1="10" y1="150" x2="170" y2="150" stroke="#333" strokeWidth="2" />
+        <line x1="-45" y1="150" x2="170" y2="150" stroke="#333" strokeWidth="2" />
 
         {/* Back Leg (dimmed, offset slightly for depth) */}
         <path

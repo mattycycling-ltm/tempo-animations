@@ -1,26 +1,10 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { PlayerRef } from '@remotion/player';
-import {
-  Footprints,
-  Activity,
-  Dumbbell,
-  Wind,
-  RefreshCw,
-  ChevronsDown,
-  ChevronsUp,
-  Zap,
-  Minus,
-  Plus,
-  Pause,
-  Play,
-  Volume2,
-  VolumeX,
-  ChevronLeft,
-  ChevronRight,
-} from 'lucide-react';
+import { Minus, Plus, Pause, Play, Volume2, VolumeX, ChevronLeft, ChevronRight } from 'lucide-react';
 import type { WorkoutType } from '../../types';
 import { content } from '../content';
-import { GUIDE_EXERCISES, BPM_STEP, paceWord, type CountOption, type GuideExercise } from '../exercises';
+import { GUIDE_EXERCISES, BPM_STEP, bpmRange, type CountOption, type GuideExercise } from '../exercises';
+import { WORKOUT_ICONS } from '../workoutIcons';
 import { DEMO_FPS } from '../demo/constants';
 import { playTick, useSoundOwner } from '../lib/audio';
 import { scrollToEl, useInView, usePageVisible } from '../lib/hooks';
@@ -34,16 +18,6 @@ const DemoPlayer = lazy(() => import('../demo/DemoPlayer'));
 
 const c = content.step2;
 
-const ICONS: Record<WorkoutType, React.ReactElement> = {
-  walking:  <Footprints aria-hidden />,
-  abs:      <Activity aria-hidden />,
-  pushups:  <Dumbbell aria-hidden />,
-  running:  <Wind aria-hidden />,
-  jumprope: <RefreshCw aria-hidden />,
-  dips:     <ChevronsDown aria-hidden />,
-  pullups:  <ChevronsUp aria-hidden />,
-  burpees:  <Zap aria-hidden />,
-};
 
 /** Frame maths for one count at one tempo. The loop is a whole number of counts. */
 function timing(ex: GuideExercise, opt: CountOption, bpm: number) {
@@ -55,6 +29,8 @@ function timing(ex: GuideExercise, opt: CountOption, bpm: number) {
     count: opt.beatWords.length,
     // Sound off on the last beat of the count, except for a continuous beat.
     accent: !ex.continuous,
+    // Sounds per beat: 2 adds a soft tick halfway (running 2-1's even steps).
+    sub: opt.stepsPerBeat ?? 1,
   };
 }
 
@@ -75,14 +51,15 @@ function wrap(i: number) {
  */
 export function Step2Move() {
   const [exerciseId, setExerciseId] = useState<WorkoutType>(GUIDE_EXERCISES[0].id);
-  const [bpmById, setBpmById] = useState<Record<string, number>>(() =>
-    Object.fromEntries(GUIDE_EXERCISES.map((e) => [e.id, e.defaultBpm])),
-  );
+  // Chosen speed per workout and count ("running-1"); unset = the count's default.
+  const [bpmByKey, setBpmByKey] = useState<Record<string, number>>({});
   // Which count is chosen per workout (index into its `counts`).
   const [countById, setCountById] = useState<Record<string, number>>({});
   const [userPaused, setUserPaused] = useState(false);
   const [soundOn, setSoundOn] = useSoundOwner('step-2');
   const [beat, setBeat] = useState(0);
+  // 0 = first half of the beat, 1 = second half (the two steps of running's 2-1 count).
+  const [half, setHalf] = useState(0);
   // Remotion's player handle; set when the (lazy) player mounts.
   const [player, setPlayer] = useState<PlayerRef | null>(null);
 
@@ -98,10 +75,16 @@ export function Step2Move() {
   const next = GUIDE_EXERCISES[wrap(index + 1)];
   const countIndex = countById[exerciseId] ?? 0;
   const opt = ex.counts[countIndex];
-  const bpm = bpmById[exerciseId];
+  const range = bpmRange(ex, opt);
+  const bpmKey = `${exerciseId}-${countIndex}`;
+  const bpm = bpmByKey[bpmKey] ?? range.defaultBpm;
   const t = timing(ex, opt, bpm);
-  const atMin = bpm <= ex.minBpm;
-  const atMax = bpm >= ex.maxBpm;
+  const atMin = bpm <= range.minBpm;
+  const atMax = bpm >= range.maxBpm;
+
+  // The lit cell: one per beat, or one per step when there are two steps per
+  // beat (running 2-1: odd numbers on the beat, even numbers halfway).
+  const litCell = opt.stepsPerBeat === 2 ? (beat * 2 + half) % opt.beatWords.length : beat;
 
   // Latest values for the player's event handlers, without re-subscribing.
   const timingRef = useRef(t);
@@ -137,18 +120,22 @@ export function Step2Move() {
   const armTick = useCallback((p: PlayerRef, frame: number, keep = false) => {
     if (!keep) cancelTicks();
     if (!soundRef.current || !p.isPlaying()) return;
-    const { framesPerBeat, durationInFrames, count, accent } = timingRef.current;
-    const loopBeats = Math.round(durationInFrames / framesPerBeat); // a whole number of counts
+    const { framesPerBeat, durationInFrames, count, accent, sub } = timingRef.current;
+    // A "unit" is one sound: a beat, or half a beat when there's a soft in-between tick.
+    const unit = framesPerBeat / sub;
+    const loopUnits = Math.round(durationInFrames / unit); // a whole number of counts
     const now = performance.now();
-    const firstBeat = Math.floor(frame / framesPerBeat) + 1;
-    for (let k = firstBeat; k <= firstBeat + 1; k++) {
+    const first = Math.floor(frame / unit) + 1;
+    for (let k = first; k < first + 2 * sub; k++) {
       // Past the end, the loop starts again on beat 1.
-      const atFrame = k >= loopBeats ? durationInFrames + (k - loopBeats) * framesPerBeat : k * framesPerBeat;
+      const atFrame = k >= loopUnits ? durationInFrames + (k - loopUnits) * unit : k * unit;
       const delaySec = (atFrame - frame) / DEMO_FPS;
       const at = now + delaySec * 1000;
-      if (at <= lastQueuedAtRef.current + (framesPerBeat / DEMO_FPS) * 500) continue; // already queued
+      if (at <= lastQueuedAtRef.current + (unit / DEMO_FPS) * 500) continue; // already queued
       lastQueuedAtRef.current = at;
-      const cancel = playTick(accent && k % count === count - 1, delaySec);
+      const soft = k % sub !== 0;
+      const beatNo = Math.floor(k / sub);
+      const cancel = playTick(!soft && accent && beatNo % count === count - 1, delaySec, soft);
       pendingTicksRef.current = [...pendingTicksRef.current.slice(-3), { cancel, at }];
     }
   }, [cancelTicks]);
@@ -170,6 +157,7 @@ export function Step2Move() {
     lastBeatRef.current = -1;
     const onFrame = (e: { detail: { frame: number } }) => {
       const { framesPerBeat, count } = timingRef.current;
+      setHalf(Math.floor((2 * e.detail.frame) / framesPerBeat) % 2);
       const b = Math.floor(e.detail.frame / framesPerBeat);
       if (b === lastBeatRef.current) return;
       lastBeatRef.current = b;
@@ -223,14 +211,14 @@ export function Step2Move() {
   };
 
   const changeBpm = (delta: number) => {
-    const nextBpm = Math.min(ex.maxBpm, Math.max(ex.minBpm, bpm + delta));
+    const nextBpm = Math.min(range.maxBpm, Math.max(range.minBpm, bpm + delta));
     if (nextBpm === bpm) return;
     if (player) {
       const nextTiming = timing(ex, opt, nextBpm);
       const phase = player.getCurrentFrame() / t.framesPerBeat;
       pendingSeekRef.current = Math.round(phase * nextTiming.framesPerBeat) % nextTiming.durationInFrames;
     }
-    setBpmById((prevBpms) => ({ ...prevBpms, [exerciseId]: nextBpm }));
+    setBpmByKey((prevBpms) => ({ ...prevBpms, [bpmKey]: nextBpm }));
   };
 
   // Arrow keys move through the workouts (standard radio-group behaviour).
@@ -242,8 +230,6 @@ export function Step2Move() {
     selectExercise(target.id, { reveal: false });
     pickerRef.current?.querySelector<HTMLButtonElement>(`[data-id="${target.id}"]`)?.focus();
   };
-
-  const speedNote = atMin ? ` · ${c.slowest}` : atMax ? ` · ${c.fastest}` : '';
 
   return (
     <div className="workouts">
@@ -268,7 +254,7 @@ export function Step2Move() {
             className="tile workout-tile"
             onClick={() => selectExercise(e.id, { reveal: true })}
           >
-            <span className="workout-tile-icon">{ICONS[e.id]}</span>
+            <span className="workout-tile-icon">{WORKOUT_ICONS[e.id]}</span>
             <span className="workout-tile-name">{e.name}</span>
           </button>
         ))}
@@ -303,12 +289,13 @@ export function Step2Move() {
 
         <div className="demo-stage">
           <Suspense fallback={<div className="demo-loading">{c.loading}</div>}>
-            <div key={`${exerciseId}-${countIndex}`} className="stage-fade" role="img" aria-label={c.stageLabel(ex.name)}>
+            <div key={bpmKey} className="stage-fade" role="img" aria-label={c.stageLabel(ex.name)}>
               <DemoPlayer
                 playerRef={setPlayer}
                 exercise={ex}
                 bpm={bpm}
                 beatsPerRep={opt.beatsPerRep}
+                stepsPerBeat={opt.stepsPerBeat}
                 durationInFrames={t.durationInFrames}
               />
             </div>
@@ -328,14 +315,31 @@ export function Step2Move() {
         {/* The lit-up count is visual only; screen readers get the words once. */}
         <p className="visually-hidden">{c.count(opt.beatWords)}</p>
         {/* A continuous beat shows words only (Step, Step…); counted workouts show numbers too. */}
-        <ol className={cx('beats', `beats--${t.count}`, ex.continuous && 'beats--words')} aria-hidden>
-          {opt.beatWords.map((word, i) => (
-            <li key={i} className={cx('beat', i === beat && 'is-on')}>
-              {!ex.continuous && <span className="beat-num">{i + 1}</span>}
-              <span className="beat-word">{word}</span>
-            </li>
-          ))}
-        </ol>
+        {opt.stepsPerBeat === 2 ? (
+          // Two steps per beat: one box per beat holding its two step numbers,
+          // [1 2] [1 2] [1 2] [1 2]. The box lights with the beat; the number
+          // lights with the step.
+          <ol className="beats beats--steps" aria-hidden>
+            {Array.from({ length: opt.beatWords.length / 2 }, (_, g) => (
+              <li key={g} className={cx('beat', 'beat-pair', Math.floor(litCell / 2) === g && 'is-on')}>
+                {opt.beatWords.slice(g * 2, g * 2 + 2).map((word, k) => (
+                  <span key={k} className={cx('step-num', g * 2 + k === litCell && 'is-lit')}>
+                    {word}
+                  </span>
+                ))}
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <ol className={cx('beats', `beats--${t.count}`, ex.continuous && 'beats--words')} aria-hidden>
+            {opt.beatWords.map((word, i) => (
+              <li key={i} className={cx('beat', i === litCell && 'is-on')}>
+                {!ex.continuous && <span className="beat-num">{i + 1}</span>}
+                <span className="beat-word">{word}</span>
+              </li>
+            ))}
+          </ol>
+        )}
 
         <div className="speed" role="group" aria-label={c.speedGroup}>
           <BpmReadout
@@ -343,7 +347,6 @@ export function Step2Move() {
             aria-live="polite"
             bpm={bpm}
             unit={c.unit}
-            word={paceWord(bpm) + speedNote}
           />
           <Button
             variant="secondary"

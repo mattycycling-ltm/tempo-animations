@@ -1,5 +1,5 @@
 import React from "react";
-import { Easing, interpolate, interpolateColors, useCurrentFrame, useVideoConfig } from "remotion";
+import { interpolate, interpolateColors, useCurrentFrame, useVideoConfig } from "remotion";
 import {
   FIGURE_WIDTH,
   FIGURE_VIEWBOX,
@@ -12,6 +12,7 @@ import {
   useFigureTheme,
 } from "./figureConstants";
 import { solveIK } from "./kinematics";
+import { glideMotion, onBeatMotion } from "./beatMotion";
 
 export const DipsFigure: React.FC<{
   startFrame: number;
@@ -29,25 +30,13 @@ export const DipsFigure: React.FC<{
   const repFrames = beatFrames * beatsPerRep;
   const progress = (Math.max(0, frame - startFrame) % repFrames) / repFrames;
 
-  // Dips Timing (shown for 2 beats; a 4-beat rep keeps the same proportions):
-  // 0.00 -> 0.40: Lowering phase (Beat 1)
-  // 0.40 -> 0.50: Hold at bottom
-  // 0.50 -> 0.90: Push back up (Beat 2)
-  // 0.90 -> 1.00: Rest/lockout at top
-  let lift = 1;
-  if (progress < 0.40) {
-    const t = progress / 0.40;
-    const eased = Easing.inOut(Easing.quad)(t);
-    lift = interpolate(eased, [0, 1], [1, 0]);
-  } else if (progress < 0.50) {
-    lift = 0;
-  } else if (progress < 0.90) {
-    const t = (progress - 0.50) / 0.40;
-    const eased = Easing.out(Easing.cubic)(t);
-    lift = interpolate(eased, [0, 1], [0, 1]);
-  } else {
-    lift = 1;
-  }
+  // Dips on the beat count, starting at the top (arms straight).
+  //   2-count: 1 Down to the bottom, 2 Up to the top (one move per beat)
+  //   4-count: 1-2 down, 3-4 up in one smooth glide: at the bottom while
+  //            count 2 is lit, fully up while count 4 is lit; never a stop
+  //            halfway
+  // lift: 1 = top, 0 = bottom.
+  const lift = beatsPerRep === 4 ? glideMotion(progress, [1, 0, 1], 0.875) : onBeatMotion(progress, [1, 0, 1]);
 
   // Dip handles are static
   const handX = 90;

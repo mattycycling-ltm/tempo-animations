@@ -1,5 +1,5 @@
 import React from "react";
-import { Easing, useCurrentFrame, useVideoConfig } from "remotion";
+import { useCurrentFrame, useVideoConfig } from "remotion";
 import {
   FIGURE_WIDTH,
   FIGURE_VIEWBOX,
@@ -34,35 +34,15 @@ export const JumpropeFigure: React.FC<{
   const cycleFrames = beatFrames;
   const progress = (Math.max(0, frame - startFrame) % cycleFrames) / cycleFrames;
 
-  // Jump physics:
-  // Pre-jump bend: progress 0.0 -> 0.15
-  // Air time: progress 0.15 -> 0.85 (peak at 0.5)
-  // Landing/absorb: progress 0.85 -> 1.0
+  // Jump physics: a small hop with straight legs (no knee bend or buckling),
+  // as the client asked. Off the ground 0.15 → 0.85 of the beat, peak at 0.5.
   let bodyY = 0;
-  let thighAngle = 0;
-  let kneeAngle = 0;
-
+  const thighAngle = 0;
+  const kneeAngle = 0;
   if (progress >= 0.15 && progress <= 0.85) {
     const t = (progress - 0.15) / 0.70;
-    const jumpHeight = 24; // height of jump in pixels
+    const jumpHeight = 20; // height of jump in pixels
     bodyY = -jumpHeight * Math.sin(t * Math.PI);
-    
-    // In the air, bend knees backward slightly to clear the rope dynamically
-    const airProgress = Math.sin(t * Math.PI);
-    thighAngle = 8 * airProgress;
-    kneeAngle = 22 * airProgress;
-  } else {
-    let groundProgress = 0;
-    if (progress < 0.15) {
-      const t = progress / 0.15;
-      groundProgress = 1 - Easing.inOut(Easing.quad)(t);
-    } else {
-      const t = (progress - 0.85) / 0.15;
-      groundProgress = Easing.inOut(Easing.quad)(t);
-    }
-    // Landing/prep bend (knees forward, hips down)
-    thighAngle = 12 * groundProgress;
-    kneeAngle = 24 * groundProgress;
   }
 
   // Core coordinates (with vertical jump movement)

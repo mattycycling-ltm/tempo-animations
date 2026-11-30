@@ -27,9 +27,9 @@ Static site (`dist/`) — deploy anywhere and point the app's webview at it. Qui
 | Top bar | Sticky; shows "N of 4" and a 4-part progress bar as you scroll |
 | Intro + video | "Train to the beat." and the 1-minute intro video (tap to play) |
 | Steps overview | Four big tappable rows that jump to each step, plus "Start with step 1" |
-| 1 · Music has a beat | A pulsing 1-2-3-4 count at 60 BPM and "Hear the beat" |
-| 2 · Move to the beat-count | Pick one of 8 workouts (grid or ‹ › arrows), watch it move, see each beat light up, change speed without the figure jumping, optional beat sound (higher on the last beat of each count; even for walking, running, jump rope). Push-ups and dips can be counted in 2 or 4 |
-| 3 · Find and set your pace | **Pace finder**: march in place to a beat, answer Too hard / Just right / Too easy until it fits |
+| 1 · Music has a beat | A pulsing 1-2-3-4 count at 80 BPM and "Hear the beat", then a note that most fitness music is in a 4-count (4/4) |
+| 2 · Move to the beat-count | Pick one of 8 workouts (grid or ‹ › arrows), watch it move, see each beat light up, change speed without the figure jumping, optional beat sound (higher on the last beat of each count; even for walking, running, jump rope). Push-ups and dips can be counted in 2 or 4; running as one or two steps per beat (2-1 count: counted 1, 2 on every beat: [1 2] [1 2] [1 2] [1 2], one box per beat). Workouts: walking, sit-ups, push-ups, running, jump rope, dips, pull-ups, squats |
+| 3 · Find and set your pace | Train to the beat: an "As a start" list of 8 workouts with where and how much |
 | 4 · Stay safe | Form first, stop if unwell, check with a doctor |
 | MyBeatSpeed | Bring the beat to your own music |
 
@@ -51,7 +51,7 @@ src/guide/
   lib/                 ← audio.ts (scheduled clicks, one sound at a time), useBeatClock.ts, hooks.ts (scrolling, visibility, reveal, deep links)
 src/useMetronome.ts    ← standalone Web Audio metronome hook (lookahead scheduler, can sync to a Remotion Player); kept for reuse, not used by the guide page
 src/remotion-components/ ← the stick-figure animation engine (shared with YouTube renders)
-public/videos/intro-rev8-720.mp4  ← intro video used by the page (3 MB, 720p, 78 s)
+public/videos/intro-rev10-720.mp4  ← intro video used by the page (3 MB, 720p, 78 s)
 public/mbs-mark.png    ← MyBeatSpeed logo mark
 docs/DESIGN.md         ← design system and handoff (read this before changing the guide)
 ```
@@ -61,9 +61,9 @@ docs/DESIGN.md         ← design system and handoff (read this before changing 
 - **Workouts:** `src/guide/exercises.ts`. The beat words (e.g. Down · Down · Up · Up) follow the timing coded in each `*Figure.tsx`, so change them together. `frame.top` / `frame.scale` position the figure inside its 1080×1080 square.
 - **Copy:** every word on the page is in `src/guide/content.ts` (`**bold**` works in the step texts). Length limits and writing style: `docs/DESIGN.md` → Content and copy.
 - **Look:** colors, type, spacing and motion are tokens in `src/guide/design/tokens.css`. Don't hard-code them anywhere else.
-- **Video:** replace `public/videos/intro-rev8-720.mp4` and the poster `intro-rev8-poster.jpg`. Give a replaced file a new name (and update `content.ts`) so phones don't keep showing the cached old one. Captions: set `video.captions` in `content.ts`. To re-encode a new master:
+- **Video:** replace `public/videos/intro-rev10-720.mp4` and the poster `intro-rev10-poster.jpg`. Give a replaced file a new name (and update `content.ts`) so phones don't keep showing the cached old one. Captions: set `video.captions` in `content.ts`. To re-encode a new master:
   ```bash
-  ffmpeg -i master.mp4 -vf scale=1280:-2 -c:v libx264 -crf 26 -preset slow -pix_fmt yuv420p -movflags +faststart -c:a aac -b:a 128k public/videos/intro-rev8-720.mp4
+  ffmpeg -i master.mp4 -vf scale=1280:-2 -c:v libx264 -crf 26 -preset slow -pix_fmt yuv420p -movflags +faststart -c:a aac -b:a 128k public/videos/intro-rev10-720.mp4
   ```
 
 ### Brand
@@ -93,13 +93,14 @@ Each `*Figure.tsx` is a self-contained SVG animation that accepts `{ startFrame,
 | Component | Beats/Rep | Notes |
 |---|---|---|
 | `PushupFigure` | 2 or 4 | Rigid plank IK, elbow flare, lockout glow |
-| `PullupFigure` | 4 | Bar hang, explosive pull, chin-over glow |
-| `SitupFigure` | 4 | Pendulum rotation, head lag, arm flare |
-| `DipsFigure` | 2 | Parallel bar, forward lean, lockout glow |
+| `PullupFigure` | 4 | Bar hang, 1-2 up, 3-4 down in one smooth glide: chin over the bar during 2, hanging during 4 (`beatMotion.ts`), chin-over glow |
+| `SitupFigure` | 4 | Starts sitting up: 1-2 down, 3-4 up: on the floor during 2, a quicker glide up to sitting halfway through 4, then waits for count 1 |
+| `DipsFigure` | 2 or 4 | Parallel bar, forward lean, lockout glow. 2-count: one move per beat. 4-count: 1-2 down, 3-4 up in one smooth glide (bottom during 2, top during 4), no pause halfway |
+| `SquatFigure` | 4 | Starts standing: 1-2 down, 3-4 up in one smooth glide (bottom during 2, standing during 4); upright back, arms reach forward |
 | `BurpeeFigure` | 8 | 12-keyframe sequence, 3 variants |
-| `RunningFigure` | 1 | Biomechanical gait model, vertical bounce |
+| `RunningFigure` | 1 | Biomechanical gait model, vertical bounce; `stepsPerBeat` 0.5, 1 or 2; `showSteps` (guide) plants each foot exactly on its count and flashes each landing |
 | `WalkingFigure` | 1 | Reduced stride, relaxed arms |
-| `JumpropeFigure` | 1 | Jump physics, 3D Bézier rope |
+| `JumpropeFigure` | 1 | Straight-leg hop, 3D Bézier rope |
 | `CyclistFigure` | — | Pedaling IK (not exposed in sidebar UI) |
 
 ### Pre-Built Export Presets

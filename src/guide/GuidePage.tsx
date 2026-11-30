@@ -8,7 +8,7 @@ import { StepSection } from './components/StepSection';
 import { IntroVideo } from './components/IntroVideo';
 import { Step1Beat } from './steps/Step1Beat';
 import { Step2Move } from './steps/Step2Move';
-import { Step3Pace } from './steps/Step3Pace';
+import { Step3Start } from './steps/Step3Start';
 import { Step4Safety } from './steps/Step4Safety';
 import './GuidePage.css';
 
@@ -82,7 +82,7 @@ export function GuidePage() {
             <Step2Move />
           </StepSection>
           <StepSection n={3} body={content.step3.body}>
-            <Step3Pace />
+            <Step3Start />
           </StepSection>
           <StepSection n={4}>
             <Step4Safety />

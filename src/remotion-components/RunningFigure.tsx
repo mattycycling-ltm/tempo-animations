@@ -17,6 +17,7 @@ import {
   SW_ARM,
   C_BODY,
   C_BACK,
+  useFigureTheme,
 } from "./figureConstants";
 
 const rad = (d: number) => (d * Math.PI) / 180;
@@ -57,14 +58,23 @@ const getArmAngle = (p: number) => {
 export const RunningFigure: React.FC<{
   startFrame: number;
   bpm: number;
+  /**
+   * Steps per beat: 1 = one foot lands on each beat; 0.5 = one step every
+   * two beats (an easier pace); 2 = two quick steps per beat.
+   */
+  stepsPerBeat?: 0.5 | 1 | 2;
+  /** Flash each foot as it lands, so every step is easy to see (guide page). */
+  showSteps?: boolean;
   top?: string | number;
-}> = ({ startFrame, bpm, top = "10%" }) => {
+}> = ({ startFrame, bpm, stepsPerBeat = 1, showSteps = false, top = "10%" }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const theme = useFigureTheme();
 
-  // 1 running stride cycle = 2 beats
+  // 1 running stride cycle = 2 steps = 2 beats (4 beats at one step every two
+  // beats, 1 beat at two steps per beat)
   const beatFrames = fps * (60 / bpm);
-  const cycleFrames = beatFrames * 2;
+  const cycleFrames = (beatFrames * 2) / stepsPerBeat;
   const progress = (Math.max(0, frame - startFrame) % cycleFrames) / cycleFrames;
 
   // Bounce: reduced from 10px to 5px to eliminate the "galloping cartoon/zombie" feel
@@ -80,8 +90,13 @@ export const RunningFigure: React.FC<{
   const leanHX = HX;
 
   // Phase offset for Leg B/Arm B (180 degrees / half cycle offset)
-  const pA = progress;
-  const pB = (progress + 0.5) % 1;
+  // With showSteps (guide page), the stride is shifted so each foot is
+  // planted exactly on its count: in this gait a foot meets the ground at
+  // about 0.1 of its own cycle, so the left (back) leg plants at progress 0
+  // (on the beat) and the right (front) leg at 0.5. YouTube renders keep
+  // the original timing.
+  const pA = showSteps ? (progress + 0.6) % 1 : progress;
+  const pB = (pA + 0.5) % 1;
 
   // Leg A (Front/Right Leg)
   const legA = getLegAngles(pA);
@@ -118,6 +133,22 @@ export const RunningFigure: React.FC<{
   // Ground line Y (foot strikes land perfectly on this line at progress 0 and 0.5)
   const GROUND_Y = 205;
 
+  // Step flash: the left leg (B, back) plants at progress 0, on the beat; the
+  // right leg (A, front) at 0.5. Each landing lights the foot and sends a
+  // small ripple along the ground, fading over a third of a step.
+  const FLASH = 0.16; // share of the stride cycle (a step is half of it)
+  const flashB = showSteps ? interpolate(progress, [0, FLASH], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) : 0;
+  const flashA = showSteps && progress >= 0.5 ? interpolate(progress, [0.5, 0.5 + FLASH], [1, 0], { extrapolateRight: "clamp" }) : 0;
+  const landA = { x: footAX, y: footAY + bounce };
+  const landB = { x: footBX, y: footBY + bounce };
+  const stepFlash = (f: number, at: { x: number; y: number }, key: string) =>
+    f > 0 ? (
+      <g key={key}>
+        <ellipse cx={at.x} cy={GROUND_Y} rx={8 + 14 * (1 - f)} ry={2.5 + 2 * (1 - f)} fill="none" stroke={theme.accent} strokeWidth={2} opacity={0.8 * f} />
+        <circle cx={at.x} cy={at.y} r={7} fill={theme.accent} opacity={f} style={{ filter: `drop-shadow(0 0 ${6 * f}px ${theme.glow})` }} />
+      </g>
+    ) : null;
+
   return (
     <div
       style={{
@@ -132,6 +163,10 @@ export const RunningFigure: React.FC<{
       <svg viewBox={FIGURE_VIEWBOX} width="100%" style={{ height: 'auto' }} overflow="visible">
         {/* Ground */}
         <line x1="20" y1={GROUND_Y} x2="160" y2={GROUND_Y} stroke="#333" strokeWidth="2" />
+
+        {/* Step flashes (guide only): behind the body so the legs stay clear */}
+        {stepFlash(flashB, landB, "b")}
+        {stepFlash(flashA, landA, "a")}
 
         {/* Bouncing runner body */}
         <g transform={`translate(0, ${bounce})`}>

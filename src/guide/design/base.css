@@ -170,3 +170,16 @@ video {
     opacity: 1;
   }
 }
+
+/* No lone word on the last line ("…you listen / to."). Browsers without
+   `pretty` fall back to `balance`, and older ones to normal wrapping. */
+p,
+li {
+  text-wrap: balance;
+  text-wrap: pretty;
+}
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}

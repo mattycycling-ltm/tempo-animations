@@ -10,6 +10,16 @@ export interface CountOption {
   beatWords: string[];
   /** Beats the figure takes for one full rep (drives the animation). */
   beatsPerRep: number;
+  /**
+   * Running only: steps on each beat (2 for the 2-1 count). With 2, each
+   * beat word is one step, counted 1, 2 on every beat: the cells light twice per beat,
+   * the beat beeps on each 1 and a soft tick marks each 2.
+   */
+  stepsPerBeat?: 1 | 2;
+  /** Speed range for this count, when it differs from the workout's own. */
+  defaultBpm?: number;
+  minBpm?: number;
+  maxBpm?: number;
 }
 
 export interface GuideExercise {
@@ -35,7 +45,8 @@ export interface GuideExercise {
 
 // Beat words follow the timing coded in each *Figure.tsx (e.g. PushupFigure:
 // lowering over the first half of the rep, pushing up over the second).
-// Ranges are from the client's revisions (TTTB Revisions, Nov 2026).
+// Ranges and wording are from the client's revisions (TTTB Revisions 1 and 2, Nov 2026).
+// Burpees are left out for now (Revisions 2); BurpeeFigure is kept.
 // Ordered gentlest first.
 export const GUIDE_EXERCISES: GuideExercise[] = [
   {
@@ -75,9 +86,12 @@ export const GUIDE_EXERCISES: GuideExercise[] = [
     id: 'running',
     name: 'Running',
     continuous: true,
-    counts: [{ label: '1-count', howTo: 'Land one foot on every beat.', beatWords: ['Step', 'Step', 'Step', 'Step'], beatsPerRep: 1 }],
-    defaultBpm: 130,
-    minBpm: 70,
+    counts: [
+      { label: '1-1 count', howTo: 'One step per beat.', beatWords: ['Step', 'Step', 'Step', 'Step'], beatsPerRep: 1, defaultBpm: 125, minBpm: 100, maxBpm: 150 },
+      { label: '2-1 count', howTo: 'Two quick steps on every beat. Count 1, 2 on each beat.', beatWords: ['1', '2', '1', '2', '1', '2', '1', '2'], beatsPerRep: 1, stepsPerBeat: 2, defaultBpm: 85, minBpm: 70, maxBpm: 100 },
+    ],
+    defaultBpm: 125,
+    minBpm: 100,
     maxBpm: 150,
     frame: { top: 54, scale: 1.15 },
   },
@@ -85,7 +99,7 @@ export const GUIDE_EXERCISES: GuideExercise[] = [
     id: 'jumprope',
     name: 'Jump Rope',
     continuous: true,
-    counts: [{ label: '1-count', howTo: 'Make one small jump on every beat.', beatWords: ['Jump', 'Jump', 'Jump', 'Jump'], beatsPerRep: 1 }],
+    counts: [{ label: '1-count', howTo: 'One small jump on every beat. Straight legs, no buckling.', beatWords: ['Jump', 'Jump', 'Jump', 'Jump'], beatsPerRep: 1 }],
     defaultBpm: 100,
     minBpm: 70,
     maxBpm: 150,
@@ -95,8 +109,8 @@ export const GUIDE_EXERCISES: GuideExercise[] = [
     id: 'dips',
     name: 'Dips',
     counts: [
-      { label: '2-count', howTo: 'Lower down on one beat, push up on the next.', beatWords: ['Down', 'Up'], beatsPerRep: 2 },
-      { label: '4-count', howTo: 'Lower down for two beats, then push up for two beats.', beatWords: ['Down', 'Down', 'Up', 'Up'], beatsPerRep: 4 },
+      { label: '2-count', howTo: 'Down on one beat, up on one beat.', beatWords: ['Down', 'Up'], beatsPerRep: 2 },
+      { label: '4-count', howTo: 'Down for two beats, then up for two beats.', beatWords: ['Down', 'Down', 'Up', 'Up'], beatsPerRep: 4 },
     ],
     defaultBpm: 80,
     minBpm: 70,
@@ -115,31 +129,23 @@ export const GUIDE_EXERCISES: GuideExercise[] = [
     frame: { top: 142, scale: 1.0 },
   },
   {
-    id: 'burpees',
-    name: 'Burpees',
-    counts: [
-      {
-        label: '8-count',
-        howTo: 'One move on each beat, eight beats for one burpee.',
-        beatWords: ['Squat', 'Kick back', 'Plank', 'Down', 'Up', 'Feet in', 'Jump', 'Stand'],
-        beatsPerRep: 8,
-      },
-    ],
-    defaultBpm: 90,
+    id: 'squats',
+    name: 'Squats',
+    counts: [{ label: '4-count', howTo: 'Down for two beats, then up for two beats.', beatWords: ['Down', 'Down', 'Up', 'Up'], beatsPerRep: 4 }],
+    defaultBpm: 80,
     minBpm: 70,
-    maxBpm: 110,
+    maxBpm: 100,
     frame: { top: 54, scale: 1.15 },
   },
 ];
 
 export const BPM_STEP = 5;
 
-/**
- * A plain word for the tempo. Fixed bands (not per-exercise) so the words mean
- * the same thing everywhere.
- */
-export function paceWord(bpm: number): string {
-  if (bpm < 80) return 'Slow';
-  if (bpm <= 105) return 'Moderate';
-  return 'Faster';
+/** The speed range for one count of a workout (a count can have its own). */
+export function bpmRange(ex: GuideExercise, opt: CountOption) {
+  return {
+    defaultBpm: opt.defaultBpm ?? ex.defaultBpm,
+    minBpm: opt.minBpm ?? ex.minBpm,
+    maxBpm: opt.maxBpm ?? ex.maxBpm,
+  };
 }

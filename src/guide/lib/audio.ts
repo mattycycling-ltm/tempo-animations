@@ -37,16 +37,16 @@ function outputDelaySec(c: AudioContext) {
 }
 
 /**
- * Play one short beep `delaySec` from now. The first beat of each count is
- * higher and a little louder, so it's easy to follow. Returns a function that
- * cancels the beep.
+ * Play one short beep `delaySec` from now. The accent beat is higher and a
+ * little louder, so it's easy to follow; `soft` is a quiet, lower tick for a
+ * step between beats. Returns a function that cancels the beep.
  *
  * The beep is started early by the output delay, so it is *heard* exactly on
  * the beat, in time with the flash on screen (this matters most on Bluetooth,
  * which can add a fifth of a second). Callers schedule at least one beat
  * ahead, which leaves room for that.
  */
-export function playTick(accent: boolean, delaySec = 0): () => boolean {
+export function playTick(accent: boolean, delaySec = 0, soft = false): () => boolean {
   const c = getCtx();
   if (!c) return () => true;
   if (c.state === 'suspended') void c.resume();
@@ -54,9 +54,11 @@ export function playTick(accent: boolean, delaySec = 0): () => boolean {
   const osc = c.createOscillator();
   const env = c.createGain();
   osc.type = 'sine'; // a clean, round beep
-  osc.frequency.value = accent ? 1320 : 880; // a fifth apart: clearly different, still pleasant
+  // Accent and normal are a fifth apart: clearly different, still pleasant.
+  // Soft is the quiet, lower in-between tick (running 2-1's even steps).
+  osc.frequency.value = accent ? 1320 : soft ? 660 : 880;
   env.gain.setValueAtTime(0, t);
-  env.gain.linearRampToValueAtTime(accent ? 0.9 : 0.6, t + 0.003); // 3ms fade-in: no pop
+  env.gain.linearRampToValueAtTime(accent ? 0.9 : soft ? 0.22 : 0.6, t + 0.003); // 3ms fade-in: no pop
   env.gain.exponentialRampToValueAtTime(0.0001, t + 0.09); // short, crisp tail
   osc.connect(env).connect(c.destination);
   osc.start(t);

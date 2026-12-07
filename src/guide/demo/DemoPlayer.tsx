@@ -1,6 +1,7 @@
 import { useMemo, type Ref } from 'react';
 import { Player, type PlayerRef } from '@remotion/player';
 import type { GuideExercise } from '../exercises';
+import type { Look } from '../../lab/character/look';
 import { DemoComposition } from './DemoComposition';
 import { DEMO_FPS, DEMO_SIZE } from './constants';
 
@@ -15,6 +16,7 @@ export default function DemoPlayer({
   bpm,
   beatsPerRep,
   stepsPerBeat,
+  look,
   durationInFrames,
 }: {
   playerRef: Ref<PlayerRef>;
@@ -22,11 +24,13 @@ export default function DemoPlayer({
   bpm: number;
   beatsPerRep: number;
   stepsPerBeat?: number;
+  /** The person's own character (null = stick figure). */
+  look?: Look | null;
   durationInFrames: number;
 }) {
   const inputProps = useMemo(
-    () => ({ exercise: exercise.id, bpm, top: exercise.frame.top, scale: exercise.frame.scale, beatsPerRep, stepsPerBeat }),
-    [exercise, bpm, beatsPerRep, stepsPerBeat],
+    () => ({ exercise: exercise.id, bpm, top: exercise.frame.top, scale: exercise.frame.scale, beatsPerRep, stepsPerBeat, look }),
+    [exercise, bpm, beatsPerRep, stepsPerBeat, look],
   );
 
   return (

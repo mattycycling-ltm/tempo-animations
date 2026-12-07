@@ -1,11 +1,13 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { PlayerRef } from '@remotion/player';
-import { Minus, Plus, Pause, Play, Volume2, VolumeX, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Minus, Plus, Pause, Play, Volume2, VolumeX, ChevronLeft, ChevronRight, Shirt } from 'lucide-react';
 import type { WorkoutType } from '../../types';
 import { content } from '../content';
 import { GUIDE_EXERCISES, BPM_STEP, bpmRange, type CountOption, type GuideExercise } from '../exercises';
 import { WORKOUT_ICONS } from '../workoutIcons';
 import { DEMO_FPS } from '../demo/constants';
+import { useSavedLook } from '../../lab/character/storage';
+import { CHARACTER_WORKOUTS } from '../../lab/workouts';
 import { playTick, useSoundOwner } from '../lib/audio';
 import { scrollToEl, useInView, usePageVisible } from '../lib/hooks';
 import { cx } from '../lib/cx';
@@ -77,6 +79,10 @@ export function Step2Move() {
   const opt = ex.counts[countIndex];
   const range = bpmRange(ex, opt);
   const bpmKey = `${exerciseId}-${countIndex}`;
+  // Their own character (from the Character lab), for the workouts it can do.
+  const savedLook = useSavedLook();
+  const [showMine, setShowMine] = useState(true);
+  const canShowMine = CHARACTER_WORKOUTS.includes(exerciseId);
   const bpm = bpmByKey[bpmKey] ?? range.defaultBpm;
   const t = timing(ex, opt, bpm);
   const atMin = bpm <= range.minBpm;
@@ -286,6 +292,22 @@ export function Step2Move() {
           </div>
         )}
         <p className="demo-howto">{opt.howTo}</p>
+        {canShowMine &&
+          (savedLook ? (
+            <div className="count-picker figure-picker" role="group" aria-label={c.figureGroup}>
+              <Button variant="secondary" aria-pressed={showMine} onClick={() => setShowMine(true)}>
+                {c.myCharacter}
+              </Button>
+              <Button variant="secondary" aria-pressed={!showMine} onClick={() => setShowMine(false)}>
+                {c.stickFigure}
+              </Button>
+            </div>
+          ) : (
+            <a className="btn btn--ghost make-character" href="/lab.html">
+              <Shirt aria-hidden />
+              {c.makeCharacter}
+            </a>
+          ))}
 
         <div className="demo-stage">
           <Suspense fallback={<div className="demo-loading">{c.loading}</div>}>
@@ -296,6 +318,7 @@ export function Step2Move() {
                 bpm={bpm}
                 beatsPerRep={opt.beatsPerRep}
                 stepsPerBeat={opt.stepsPerBeat}
+                look={canShowMine && showMine ? savedLook : null}
                 durationInFrames={t.durationInFrames}
               />
             </div>

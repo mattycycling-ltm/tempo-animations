@@ -28,7 +28,7 @@ Static site (`dist/`) — deploy anywhere and point the app's webview at it. Qui
 | Intro + video | "Train to the beat." and the 1-minute intro video (tap to play) |
 | Steps overview | Four big tappable rows that jump to each step, plus "Start with step 1" |
 | 1 · Music has a beat | A pulsing 1-2-3-4 count at 80 BPM and "Hear the beat", then a note that most fitness music is in a 4-count (4/4) |
-| 2 · Move to the beat-count | Pick one of 8 workouts (grid or ‹ › arrows), watch it move, see each beat light up, change speed without the figure jumping, optional beat sound (higher on the last beat of each count; even for walking, running, jump rope). Push-ups and dips can be counted in 2 or 4; running as one or two steps per beat (2-1 count: counted 1, 2 on every beat: [1 2] [1 2] [1 2] [1 2], one box per beat). Workouts: walking, sit-ups, push-ups, running, jump rope, dips, pull-ups, squats |
+| 2 · Move to the beat-count | Pick one of 8 workouts (grid or ‹ › arrows), watch it move, see each beat light up, change speed without the figure jumping, optional beat sound (higher on the last beat of each count; even for walking, running, jump rope). Jump rope and squats show the person's own character from the Character lab (with a My character / Stick figure switch), or a "Make your own character" link if they haven't made one. Push-ups and dips can be counted in 2 or 4; running as one or two steps per beat (2-1 count: counted 1, 2 on every beat: [1 2] [1 2] [1 2] [1 2], one box per beat). Workouts: walking, sit-ups, push-ups, running, jump rope, dips, pull-ups, squats |
 | 3 · Find and set your pace | Train to the beat: an "As a start" list of 8 workouts with where and how much |
 | 4 · Stay safe | Form first, stop if unwell, check with a doctor |
 | MyBeatSpeed | Bring the beat to your own music |
@@ -36,6 +36,10 @@ Static site (`dist/`) — deploy anywhere and point the app's webview at it. Qui
 Every step ends with a big "Next: step N" button. Sections fade in as they scroll into view.
 
 **Smoothness rules:** only one beat sound plays at a time (starting one stops the others and pauses the video); every beat and animation pauses when it is off screen or the app is in the background; clicks are scheduled on the Web Audio clock (in Step 2, from the animation's own frames) so they stay exact; `prefers-reduced-motion` turns off movement effects. The Step 2 animation (`demo/DemoPlayer.tsx`, with Remotion) is lazy-loaded so the top of the page appears immediately.
+
+### Character lab (test page)
+
+`lab.html` → `src/lab/` is a separate page, linked from Step 2 ("Make your own character"): a cartoon character doing jump rope or squats to the beat (squats are a 4-count like the guide: Down Down Up Up, 70–100 BPM, higher beep on the 4), with six ready-made characters to pick from (Mia, Jay, Rosa, Walt, Kai, Zoe: female and male, different ages and builds) and a look editor, tucked behind a Customize button on the stage (a side panel on wide screens, a bottom sheet on phones) (female / male, build, skin, hair style and color, beard or mustache, glasses, headband, top, shorts, cap; saved in the browser), speed presets, Tap to set the speed, beat sound and a jump count. Open it at `/lab.html` (e.g. `http://localhost:5173/lab.html`, or on Netlify after uploading `dist`). The character is drawn in `lab/character/Character.tsx` from a look and a pose, so a new workout only needs a pose file (like `jumpRope.ts` or `squat.ts`) and an entry in `lab/workouts.ts`.
 
 ### Files
 

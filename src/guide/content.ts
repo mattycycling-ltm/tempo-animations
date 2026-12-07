@@ -91,6 +91,11 @@ export const content = {
     pause: 'Pause',
     play: 'Play',
     paused: 'Paused. Tap to play',
+    /** Jump rope and squats can show the person's own character (made on lab.html). */
+    figureGroup: 'Who does the workout',
+    myCharacter: 'My character',
+    stickFigure: 'Stick figure',
+    makeCharacter: 'Make your own character',
   },
 
   step3: {

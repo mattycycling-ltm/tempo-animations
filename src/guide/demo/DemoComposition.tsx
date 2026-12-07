@@ -11,6 +11,9 @@ import { BurpeeFigure } from '../../remotion-components/BurpeeFigure';
 import { SquatFigure } from '../../remotion-components/SquatFigure';
 import { JumpropeFigure } from '../../remotion-components/JumpropeFigure';
 import type { WorkoutType } from '../../types';
+import type { Look } from '../../lab/character/look';
+import { CHARACTER_WORKOUTS } from '../../lab/workouts';
+import { MyCharacterFigure } from './MyCharacterFigure';
 import { BRAND } from '../design/tokens';
 
 /** Figures drawn in MyBeatSpeed magenta (YouTube renders keep their defaults). */
@@ -27,6 +30,8 @@ export interface DemoProps {
   beatsPerRep: number;
   /** Running only: steps on each beat (1 or 2). */
   stepsPerBeat?: number;
+  /** The person's own character, shown instead of the stick figure for workouts it can do. */
+  look?: Look | null;
 }
 
 function Figure({ exercise, bpm, top, beatsPerRep, stepsPerBeat }: Omit<DemoProps, 'scale'>) {
@@ -46,14 +51,23 @@ function Figure({ exercise, bpm, top, beatsPerRep, stepsPerBeat }: Omit<DemoProp
 }
 
 /** Clean figure-only composition for the guide: no on-screen text, brand colors. */
-export function DemoComposition({ exercise, bpm, top, scale, beatsPerRep, stepsPerBeat }: DemoProps) {
+export function DemoComposition({ exercise, bpm, top, scale, beatsPerRep, stepsPerBeat, look }: DemoProps) {
+  const mine = look && CHARACTER_WORKOUTS.includes(exercise);
   return (
     <FigureThemeContext.Provider value={MBS_FIGURE_THEME}>
       <AbsoluteFill style={{ backgroundColor: BRAND.surface }}>
         <Background />
-        <AbsoluteFill style={{ transform: `scale(${scale})`, transformOrigin: '50% 50%' }}>
-          <Figure exercise={exercise} bpm={bpm} top={top} beatsPerRep={beatsPerRep} stepsPerBeat={stepsPerBeat} />
-        </AbsoluteFill>
+        {mine ? (
+          <AbsoluteFill style={{ alignItems: 'center', justifyContent: 'center' }}>
+            <div style={{ height: '88%', aspectRatio: '220 / 300' }}>
+              <MyCharacterFigure look={look} exercise={exercise} bpm={bpm} />
+            </div>
+          </AbsoluteFill>
+        ) : (
+          <AbsoluteFill style={{ transform: `scale(${scale})`, transformOrigin: '50% 50%' }}>
+            <Figure exercise={exercise} bpm={bpm} top={top} beatsPerRep={beatsPerRep} stepsPerBeat={stepsPerBeat} />
+          </AbsoluteFill>
+        )}
       </AbsoluteFill>
     </FigureThemeContext.Provider>
   );

@@ -12,6 +12,15 @@ export default defineConfig({
       remotion: path.resolve(import.meta.dirname, './node_modules/remotion'),
     },
   },
+  // Two pages: the guide (index.html) and the character lab test page (lab.html).
+  build: {
+    rollupOptions: {
+      input: {
+        main: path.resolve(import.meta.dirname, 'index.html'),
+        lab: path.resolve(import.meta.dirname, 'lab.html'),
+      },
+    },
+  },
   server: {
     fs: {
       allow: ['..'],

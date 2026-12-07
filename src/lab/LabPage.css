@@ -1,0 +1,380 @@
+/* Character lab (test page). Uses the guide's tokens only. */
+
+.lab {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: var(--space-5) var(--gutter) var(--space-14);
+}
+
+.lab-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+}
+.lab-head img {
+  border-radius: var(--radius-sm);
+}
+.lab-title {
+  margin: 0;
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-heavy);
+  line-height: var(--line-height-tight);
+}
+
+/* Phone: the preview stays pinned at the top while you change the look
+   below it. Wide screens: preview on the left, controls on the right. */
+.lab-layout {
+  display: grid;
+  gap: var(--space-5);
+}
+.lab-stage-wrap {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-overlay);
+  padding-top: var(--space-2);
+  background: var(--color-bg);
+}
+.lab-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 42dvh;
+  min-height: 260px;
+  overflow: hidden;
+  background:
+    radial-gradient(60% 50% at 50% 35%, rgba(225, 46, 210, 0.14), transparent 70%),
+    linear-gradient(180deg, #120a1a, var(--color-surface));
+}
+.character {
+  height: 100%;
+  max-width: 100%;
+  padding: var(--space-3) 0 0;
+}
+.lab-count {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-4);
+  margin: 0;
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-sm);
+}
+.lab-count-num {
+  color: var(--color-text);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-heavy);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 900px) {
+  .lab-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+  .lab-stage-wrap {
+    top: var(--space-5);
+    padding-top: 0;
+  }
+  .lab-stage {
+    height: min(80dvh, 640px);
+  }
+}
+
+.lab-controls {
+  display: grid;
+  gap: var(--space-5);
+}
+.lab-panel {
+  display: grid;
+  gap: var(--space-4);
+}
+.lab-panel-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.lab-panel-tools {
+  display: flex;
+  gap: var(--space-1);
+}
+.lab-panel-title {
+  margin: 0;
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-heavy);
+  line-height: var(--line-height-tight);
+}
+.lab-hint {
+  margin: 0;
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-sm);
+}
+
+/* Speed */
+.lab-bpm {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.lab-range {
+  width: 100%;
+  height: var(--tap-min);
+  margin: 0;
+  accent-color: var(--color-accent);
+}
+.lab-presets {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-2);
+}
+.lab-preset {
+  min-height: var(--tap-min);
+  padding: var(--space-2);
+  gap: 0;
+}
+.lab-preset-name {
+  font-weight: var(--font-weight-bold);
+}
+.lab-preset-bpm {
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-sm);
+}
+.lab-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.lab-actions .btn {
+  flex: 1 1 auto;
+}
+
+/* Look editor */
+.lab-group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.lab-legend {
+  padding: 0;
+  margin-bottom: var(--space-2);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+}
+.lab-legend-value {
+  color: var(--color-text-subtle);
+  font-weight: var(--font-weight-regular);
+}
+.lab-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.lab-swatch {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: var(--border-width) solid transparent;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: border-color var(--duration-fast) var(--ease-standard);
+}
+.lab-swatch-dot {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+}
+.lab-swatch:has(input:checked) {
+  border-color: var(--color-accent);
+}
+.lab-swatch:has(input:focus-visible),
+.lab-choice:has(input:focus-visible) {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+.lab-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.lab-choice {
+  /* Also used on <button> (workout switch): drop the browser's button look. */
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 var(--space-4);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard);
+}
+.lab-choice.is-on {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+@media (hover: hover) {
+  .lab-choice:hover,
+  .lab-swatch:hover {
+    border-color: var(--color-accent);
+  }
+}
+
+/* Character picker: a thumbnail of each ready-made character */
+.lab-people {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-2);
+}
+.lab-person {
+  padding: var(--space-2) var(--space-1) var(--space-3);
+  gap: var(--space-1);
+  min-height: 0;
+}
+.lab-person-art {
+  width: 100%;
+  height: 140px;
+}
+.lab-person-name {
+  font-weight: var(--font-weight-bold);
+}
+
+/* Count row (counted workouts): 1 Down · 2 Down · 3 Up · 4 Up, the current beat lit */
+.lab-beats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lab-beat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--space-2) var(--space-1);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  line-height: var(--line-height-snug);
+  transition: background-color var(--duration-instant) linear;
+}
+.lab-beat-num {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-heavy);
+}
+.lab-beat-word {
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-sm);
+}
+.lab-beat.is-on {
+  border-color: var(--color-accent);
+  background: var(--color-accent-strong);
+}
+.lab-beat.is-on .lab-beat-word {
+  color: var(--color-on-accent);
+}
+
+/* Customize button, on the stage so it's always next to the character */
+.lab-customize {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+}
+
+/* ── Your character panel ─────────────────────────────────────────────────
+   Phone: a bottom sheet over the lower part of the screen, the character
+   pinned above it. Wide screens: a panel down the right side. */
+.lab-sheet {
+  position: fixed;
+  inset: auto 0 0 0;
+  width: 100%;
+  max-width: none;
+  height: 56dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-top: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+.lab-sheet::backdrop {
+  background: rgba(0, 0, 0, 0.3);
+}
+.lab-sheet[open] {
+  animation: lab-sheet-up var(--duration-base) var(--ease-out);
+}
+.lab-sheet-inner {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.lab-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-5);
+  border-bottom: 1px solid var(--color-border);
+}
+.lab-sheet-body {
+  flex: 1;
+  display: grid;
+  align-content: start;
+  gap: var(--space-8);
+  padding: var(--space-5);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.lab-sheet-foot {
+  padding: var(--space-3) var(--space-5) calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--color-border);
+}
+.lab-section-title {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-heavy);
+  line-height: var(--line-height-tight);
+}
+
+@media (min-width: 900px) {
+  .lab-sheet {
+    inset: 0 0 0 auto;
+    width: 460px;
+    height: 100dvh;
+    border-top: 0;
+    border-left: var(--border-width) solid var(--color-border-strong);
+    border-radius: var(--radius-xl) 0 0 var(--radius-xl);
+  }
+  .lab-sheet[open] {
+    animation-name: lab-sheet-in;
+  }
+}
+
+@keyframes lab-sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes lab-sheet-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lab-sheet[open] {
+    animation: none;
+  }
+}

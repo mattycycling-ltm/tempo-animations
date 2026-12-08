@@ -49,6 +49,21 @@ export const content = {
     captions: '' as string,
   },
 
+  /** Short card before "How it works": their own character, made on lab.html. */
+  character: {
+    title: 'Meet your character',
+    previous: (name: string) => `Previous workout: ${name}`,
+    next: (name: string) => `Next workout: ${name}`,
+    art: (workout: string) => `Your character doing ${workout.toLowerCase()}`,
+    customize: 'Customize character',
+    pick: 'Pick a character',
+    skin: 'Skin',
+    hair: 'Hair colour',
+    top: 'Top colour',
+    view: 'View',
+    viewNote: 'Jump rope and squats can be seen from the front. The other workouts are always shown from the side.',
+  },
+
   overview: {
     label: 'How it works',
     start: 'Start with 1',

@@ -168,9 +168,178 @@
   font-weight: var(--font-weight-bold);
 }
 
+/* ── Meet your character (components/MeetCharacter.tsx) ───────────────── */
+.meet {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-10);
+}
+.meet-title {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-snug);
+}
+.meet-stage {
+  border-radius: var(--radius-lg);
+  background: radial-gradient(circle at 50% 40%, #241433, #0b0710 70%);
+}
+.meet-figure {
+  display: block;
+  width: 100%;
+  height: 280px;
+}
+/* "Customize character": a simple drop-down */
+.meet-summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--tap-min);
+  padding: var(--space-2) var(--space-4);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-snug);
+  cursor: pointer;
+  list-style: none;
+}
+.meet-summary::-webkit-details-marker {
+  display: none;
+}
+@media (hover: hover) {
+  .meet-summary:hover {
+    border-color: var(--color-accent);
+  }
+}
+.meet-summary-text {
+  flex: 1;
+}
+.meet-icon,
+.meet-chevron {
+  flex: none;
+  width: var(--icon-md);
+  height: var(--icon-md);
+}
+.meet-icon {
+  color: var(--color-accent-text);
+}
+.meet-chevron {
+  color: var(--color-text-subtle);
+  transition: transform var(--duration-fast) var(--ease-standard);
+}
+.meet-custom[open] .meet-chevron {
+  transform: rotate(180deg);
+}
+.meet-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.meet-workout {
+  flex: 1;
+  text-align: center;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-heavy);
+}
+.meet-options {
+  display: grid;
+  gap: var(--space-5);
+  margin-top: var(--space-4);
+}
+.meet-group {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.meet-legend {
+  margin-bottom: var(--space-2);
+  padding: 0;
+  font-weight: var(--font-weight-bold);
+}
+.meet-legend-value {
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-medium);
+}
+.meet-people {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-2);
+}
+.meet-person {
+  min-height: 0;
+  padding: var(--space-2) var(--space-1) var(--space-3);
+  gap: var(--space-1);
+}
+.meet-art {
+  width: 100%;
+  height: 120px;
+}
+.meet-name {
+  font-weight: var(--font-weight-bold);
+}
+.meet-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.meet-swatch {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: var(--border-width) solid transparent;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.meet-swatch-dot {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+}
+.meet-swatch:has(input:checked) {
+  border-color: var(--color-accent);
+}
+.meet-views {
+  display: flex;
+  gap: var(--space-2);
+}
+.meet-view {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-min);
+  padding: 0 var(--space-5);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+}
+.meet-view:has(input:checked) {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+.meet-swatch:has(input:focus-visible),
+.meet-view:has(input:focus-visible) {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .meet-swatch:hover,
+  .meet-view:hover {
+    border-color: var(--color-accent);
+  }
+}
+.meet-note {
+  margin-top: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-snug);
+}
+
 /* ── Steps overview ──────────────────────────────────────────────────────── */
 .overview {
-  margin-top: var(--space-10);
+  margin-top: var(--space-6);
 }
 .overview-label {
   margin-bottom: var(--space-3);

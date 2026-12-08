@@ -19,6 +19,7 @@ export type TopStyle = 'sportsbra' | 'tank' | 'tee';
 export type ShortsLength = 'short' | 'long';
 export type Build = 'slim' | 'average' | 'strong';
 export type FacialHair = 'none' | 'mustache' | 'beard';
+export type View = 'front' | 'side';
 
 export interface Look {
   body: Body;
@@ -34,6 +35,8 @@ export interface Look {
   facialHair: FacialHair;
   glasses: boolean;
   headband: boolean;
+  /** Seen from the front or from the side (a viewing choice, kept when another character is picked). */
+  view: View;
 }
 
 export const SKIN: Swatch[] = [
@@ -74,6 +77,11 @@ export const SHORTS_COLOR: Swatch[] = [
   { id: 'khaki', name: 'Khaki', color: '#c9a27a' },
 ];
 
+export const VIEWS: Choice<View>[] = [
+  { id: 'front', label: 'Front' },
+  { id: 'side', label: 'Side' },
+];
+
 export const BODIES: Choice<Body>[] = [
   { id: 'woman', label: 'Female' },
   { id: 'man', label: 'Male' },
@@ -112,7 +120,7 @@ export const FACIAL_HAIR: Choice<FacialHair>[] = [
   { id: 'beard', label: 'Beard' },
 ];
 
-const EXTRAS = { build: 'average', facialHair: 'none', glasses: false, headband: false } as const;
+const EXTRAS = { build: 'average', facialHair: 'none', glasses: false, headband: false, view: 'front' } as const;
 
 /** The starting look for each body (female / male). */
 export const DEFAULT_LOOKS: Record<Body, Look> = {
@@ -163,6 +171,7 @@ export const CHARACTERS: { id: string; name: string; look: Look }[] = [
       facialHair: 'none',
       glasses: true,
       headband: false,
+      view: 'front',
     },
   },
   {
@@ -182,6 +191,7 @@ export const CHARACTERS: { id: string; name: string; look: Look }[] = [
       facialHair: 'mustache',
       glasses: true,
       headband: false,
+      view: 'front',
     },
   },
   {
@@ -201,6 +211,7 @@ export const CHARACTERS: { id: string; name: string; look: Look }[] = [
       facialHair: 'beard',
       glasses: false,
       headband: true,
+      view: 'front',
     },
   },
   {
@@ -220,6 +231,7 @@ export const CHARACTERS: { id: string; name: string; look: Look }[] = [
       facialHair: 'none',
       glasses: false,
       headband: true,
+      view: 'front',
     },
   },
 ];
@@ -242,13 +254,14 @@ export function randomLook(body: Body): Look {
     facialHair: body === 'man' ? pick(FACIAL_HAIR).id : 'none',
     glasses: Math.random() < 0.3,
     headband: Math.random() < 0.25,
+    view: 'front',
   };
 }
 
 /** Reads a saved look, ignoring anything that isn't one of today's options. */
 export function parseLook(raw: unknown): Look | null {
   if (!raw || typeof raw !== 'object') return null;
-  // Looks saved before build / glasses / facial hair / headband existed get the defaults.
+  // Looks saved before build / glasses / facial hair / headband / view existed get the defaults.
   const l = { ...EXTRAS, ...(raw as Partial<Look>) };
   const has = (list: Swatch[], c?: string) => !!c && list.some((s) => s.color === c);
   const is = <T extends string>(list: Choice<T>[], v?: string) => !!v && list.some((c) => c.id === v);
@@ -265,7 +278,8 @@ export function parseLook(raw: unknown): Look | null {
     is(BUILDS, l.build) &&
     is(FACIAL_HAIR, l.facialHair) &&
     typeof l.glasses === 'boolean' &&
-    typeof l.headband === 'boolean'
+    typeof l.headband === 'boolean' &&
+    is(VIEWS, l.view)
   ) {
     return l as Look;
   }

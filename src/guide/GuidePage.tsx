@@ -6,6 +6,7 @@ import { Button, Card, Chip, IconCircle } from './components/ui';
 import { Topbar } from './components/Topbar';
 import { StepSection } from './components/StepSection';
 import { IntroVideo } from './components/IntroVideo';
+import { MeetCharacter } from './components/MeetCharacter';
 import { Step1Beat } from './steps/Step1Beat';
 import { Step2Move } from './steps/Step2Move';
 import { Step3Start } from './steps/Step3Start';
@@ -44,6 +45,9 @@ export function GuidePage() {
               <p className="hero-lead">{hero.lead}</p>
               <IntroVideo />
             </section>
+
+            {/* A simple drop-down: their character, with a Customize button. */}
+            <MeetCharacter />
 
             <Card className="overview" role="navigation" aria-labelledby="overview-label">
               <p id="overview-label" className="overview-label">

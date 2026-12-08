@@ -1,8 +1,10 @@
 import { useId } from 'react';
 import type { Look } from './look';
 import type { Pose } from './jumpRope';
+import { SideCharacter } from './SideCharacter';
 
-/* The cartoon character, seen from the front, drawn in SVG from a `look`
+/* The cartoon character, seen from the front (the side view is in
+   SideCharacter.tsx and is picked by `look.view`), drawn in SVG from a `look`
    (body, skin, hair, clothes) and a `pose` (from the workout). Limbs are
    thick rounded strokes in skin color; clothes are drawn over them, so any
    pose works with any outfit. Drawing units: x = 0 is the middle, the
@@ -55,6 +57,7 @@ export function Character({
   crop?: boolean;
 }) {
   const glowId = useId();
+  if (look.view === 'side' || pose.rig) return <SideCharacter look={look} pose={pose} title={title} className={className} crop={crop} />;
   const woman = look.body === 'woman';
   const { lift, bend } = pose;
   const squat = pose.squat ?? 0;

@@ -2,6 +2,8 @@
    on the beat (p = 0), push off, are highest at p = 0.5 while the rope
    passes under them, and land again on the next beat. */
 
+import type { Rig } from './rig';
+
 export interface Pose {
   /** How high the feet are off the ground, in drawing units. */
   lift: number;
@@ -15,6 +17,8 @@ export interface Pose {
   hairSwing: number;
   /** Landing flash on the ground, 0–1, brightest right on the beat. */
   flash: number;
+  /** A full-body pose (push-ups, sit-ups, dips, pull-ups, walking, running): always drawn from the side. */
+  rig?: Rig;
 }
 
 const AIR_START = 0.12;

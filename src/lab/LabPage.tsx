@@ -19,6 +19,7 @@ import {
   SKIN,
   TOP_COLOR,
   TOP_STYLES,
+  VIEWS,
   randomLook,
   type Choice,
   type Look,
@@ -29,7 +30,7 @@ import { readLook, saveLook } from './character/storage';
 import './LabPage.css';
 
 /* Character lab (test page, not linked from the guide): a cartoon character
-   doing a workout to the beat (jump rope or squats), with a full look editor. */
+   doing a workout to the beat (any of the guide's workouts), with a full look editor. */
 
 const STEP = 5;
 
@@ -94,7 +95,9 @@ export function LabPage() {
   const closeSheet = () => sheetRef.current?.close();
 
   const pose = workout.pose(phase);
-  const picked = CHARACTERS.find((c) => (Object.keys(look) as (keyof Look)[]).every((k) => c.look[k] === look[k]));
+  // The view is how you look at the character, not part of who it is: picking, random and reset keep it.
+  const keepView = (l: Look): Look => ({ ...l, view: look.view });
+  const picked = CHARACTERS.find((c) => (Object.keys(look) as (keyof Look)[]).every((k) => k === 'view' || c.look[k] === look[k]));
   const who = look.body === 'woman' ? 'woman' : 'man';
 
   return (
@@ -127,6 +130,7 @@ export function LabPage() {
                 </button>
               ))}
             </div>
+            <Choices legend="View" name="view" options={VIEWS} value={look.view} onChange={(v) => set('view', v)} />
             <h2 className="lab-panel-title">{workout.title}</h2>
             <p className="lab-hint">{workout.hint}</p>
             {workout.words && (
@@ -210,8 +214,8 @@ export function LabPage() {
               <h3 id="lab-pick-title" className="lab-section-title">Pick a character</h3>
               <div className="lab-people" role="group" aria-label="Characters">
                 {CHARACTERS.map((c) => (
-                  <button key={c.id} type="button" className="tile tile--stack lab-person" aria-pressed={picked?.id === c.id} onClick={() => setLook(c.look)}>
-                    <Character look={c.look} pose={workout.still} className="lab-person-art" crop />
+                  <button key={c.id} type="button" className="tile tile--stack lab-person" aria-pressed={picked?.id === c.id} onClick={() => setLook(keepView(c.look))}>
+                    <Character look={keepView(c.look)} pose={WORKOUTS[0].still} className="lab-person-art" crop />
                     <span className="lab-person-name">{c.name}</span>
                   </button>
                 ))}
@@ -222,10 +226,10 @@ export function LabPage() {
               <div className="lab-panel-row">
                 <h3 id="lab-custom-title" className="lab-section-title">Customize{picked ? ` ${picked.name}` : ''}</h3>
                 <div className="lab-panel-tools">
-                  <Button variant="ghost" icon={<Shuffle aria-hidden />} onClick={() => setLook(randomLook(look.body))}>
+                  <Button variant="ghost" icon={<Shuffle aria-hidden />} onClick={() => setLook(keepView(randomLook(look.body)))}>
                     Random
                   </Button>
-                  <Button variant="ghost" icon={<RotateCcw aria-hidden />} onClick={() => setLook(DEFAULT_LOOKS[look.body])}>
+                  <Button variant="ghost" icon={<RotateCcw aria-hidden />} onClick={() => setLook(keepView(DEFAULT_LOOKS[look.body]))}>
                     Reset
                   </Button>
                 </div>

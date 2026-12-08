@@ -60,7 +60,7 @@ export function DemoComposition({ exercise, bpm, top, scale, beatsPerRep, stepsP
         {mine ? (
           <AbsoluteFill style={{ alignItems: 'center', justifyContent: 'center' }}>
             <div style={{ height: '88%', aspectRatio: '220 / 300' }}>
-              <MyCharacterFigure look={look} exercise={exercise} bpm={bpm} />
+              <MyCharacterFigure look={look} exercise={exercise} bpm={bpm} beatsPerRep={beatsPerRep} stepsPerBeat={stepsPerBeat} />
             </div>
           </AbsoluteFill>
         ) : (

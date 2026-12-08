@@ -46,6 +46,8 @@ export function SideCharacter({
 }) {
   const glowId = useId();
   const floorId = useId();
+  const topId = useId();
+  const shortsId = useId();
   const woman = look.body === 'woman';
   const { lift, bend } = pose;
   const squat = pose.squat ?? 0;
@@ -162,7 +164,8 @@ export function SideCharacter({
   const legEl = (l: (typeof legs)[number]) => (
     <g key={`leg${l.i}`}>
       <path d={limb(l.hip, l.knee, l.ankle)} stroke={skin} strokeWidth={legW} strokeLinecap="round" strokeLinejoin="round" fill="none" />
-      <path d={line(l.hip, mix(l.hip, l.knee, shortsReach))} stroke={look.shortsColor} strokeWidth={legW + 5} strokeLinecap="round" />
+      {/* shorts leg: flat hem, no round cap bulging out under the seat */}
+      <path d={line(l.hip, mix(l.hip, l.knee, shortsReach))} stroke={look.shortsColor} strokeWidth={legW + 4} strokeLinecap="butt" />
       <g transform={l.foot ? `rotate(${l.foot} ${l.ankle.x} ${l.ankle.y})` : undefined}>
         <ellipse cx={l.ankle.x + 8} cy={l.ankle.y + 6} rx={14} ry={7} fill={SHOE} />
         <rect x={l.ankle.x - 5} y={l.ankle.y + 9} width={27} height={3} rx={1.5} fill={SOLE} />
@@ -180,37 +183,33 @@ export function SideCharacter({
     </g>
   );
 
-  // ── Torso outline in the body frame (back on the left, chest on the right) ──
+  // ── One smooth body outline in the body frame (back on the left, chest on
+  //    the right): rounded shoulders, a waist that curves in a little, then the
+  //    hips and a rounded seat. The top and the shorts are bands of this same
+  //    shape, so there are no square corners at the waist. ──
   const bx = hipX - backD;
   const fx = hipX + frontD;
-  const torso = (top: number, bottom: number) =>
-    `M ${bx} ${bottom} L ${bx + 1} ${top + 10} Q ${bx + 1} ${top} ${bx + 10} ${top} L ${fx - 8} ${top} Q ${fx} ${top + 2} ${fx} ${top + 14} L ${fx - 2} ${bottom} Z`;
+  const tuck = woman ? 3 : 1.5; // how far the waist curves in
+  const seat = woman ? 4 : 2; // how far the seat rounds out behind
+  const st = shoulderY; // top of the shoulders
+  const body = [
+    `M ${bx + 9} ${st}`,
+    `Q ${bx} ${st + 1} ${bx} ${st + 12}`, // back of the shoulder
+    `C ${bx} ${st + 34} ${bx + tuck} ${waistY - 14} ${bx + tuck} ${waistY}`, // back, in to the waist
+    `C ${bx + tuck} ${waistY + 8} ${bx - seat} ${hipY - 4} ${bx - seat} ${hipY + 2}`, // out over the seat
+    `Q ${bx - seat} ${hipY + 11} ${hipX - 4} ${hipY + 11}`, // round under the seat
+    `L ${fx - 6} ${hipY + 10}`,
+    `Q ${fx} ${hipY + 9} ${fx} ${hipY}`, // front of the hip
+    `C ${fx} ${waistY + 6} ${fx - tuck} ${waistY + 4} ${fx - tuck} ${waistY}`, // in to the waist
+    `C ${fx - tuck} ${st + 40} ${fx} ${st + 30} ${fx} ${st + 14}`, // up the chest
+    `Q ${fx} ${st + 1} ${fx - 9} ${st}`, // front of the shoulder
+    'Z',
+  ].join(' ');
   const bust = woman && <ellipse cx={fx - 1} cy={shoulderY + 27} rx={8} ry={8.5} />;
-
-  const topEl = (() => {
-    if (look.topStyle === 'tee') {
-      return (
-        <g fill={look.topColor}>
-          <path d={torso(shoulderY - 1, waistY + 8)} />
-          {bust}
-        </g>
-      );
-    }
-    if (look.topStyle === 'tank') {
-      return (
-        <g fill={look.topColor}>
-          <path d={torso(shoulderY + 3, waistY + 8)} />
-          {bust}
-        </g>
-      );
-    }
-    return (
-      <g fill={look.topColor}>
-        <path d={torso(shoulderY + 3, shoulderY + 38)} />
-        {bust}
-      </g>
-    );
-  })();
+  // where the top starts and ends (body frame y); the shorts start at the waist
+  const [topFrom, topTo] =
+    look.topStyle === 'tee' ? [st - 2, waistY + 4] : look.topStyle === 'tank' ? [st + 3, waistY + 4] : [st + 3, st + 38];
+  const shortsFrom = waistY - 1;
 
   // ── Hair ──
   const showHair = look.hairStyle !== 'bald';
@@ -291,6 +290,13 @@ export function SideCharacter({
         <clipPath id={floorId}>
           <rect x={-200} y={-100} width={400} height={GROUND + 101} />
         </clipPath>
+        {/* bands of the body outline, in the body frame (inside the lean) */}
+        <clipPath id={topId}>
+          <rect x={hipX - 60} y={topFrom} width={120} height={topTo - topFrom} />
+        </clipPath>
+        <clipPath id={shortsId}>
+          <rect x={hipX - 60} y={shortsFrom} width={120} height={60} />
+        </clipPath>
         <radialGradient id={glowId}>
           <stop offset="0%" stopColor="#e12ed2" stopOpacity={0.9} />
           <stop offset="100%" stopColor="#e12ed2" stopOpacity={0} />
@@ -311,10 +317,15 @@ export function SideCharacter({
       <g transform={`rotate(${lean} ${hipX} ${hipY})`}>
         {/* neck, then pelvis and shorts, then the torso and its top */}
         <rect x={hx - 7} y={neckTop.y} width={12} height={shoulderY - neckTop.y + 10} rx={5} fill={skin} />
-        <path d={`M ${bx - 2} ${waistY + 1} L ${fx + 1} ${waistY + 1} L ${fx} ${hipY + 7} L ${hipX - 4} ${hipY + 9} Q ${bx - 6} ${hipY + 6} ${bx - 2} ${waistY + 1} Z`} fill={look.shortsColor} />
-        <path d={torso(shoulderY, waistY + 5)} fill={skin} />
+        <path d={body} fill={skin} />
         {woman && <ellipse cx={fx - 1} cy={shoulderY + 27} rx={8} ry={8.5} fill={skin} />}
-        {topEl}
+        <g clipPath={`url(#${shortsId})`}>
+          <path d={body} fill={look.shortsColor} />
+        </g>
+        <g clipPath={`url(#${topId})`} fill={look.topColor}>
+          <path d={body} />
+          {bust}
+        </g>
         {head}
       </g>
 

@@ -35,10 +35,16 @@ function joint(start: Pt, end: Pt, l1: number, l2: number, outward: 1 | -1): Pt 
 const line = (a: Pt, b: Pt) => `M ${a.x} ${a.y} L ${b.x} ${b.y}`;
 const mix = (a: Pt, b: Pt, t: number): Pt => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
 
-/** Shoulders-to-waist shape with rounded shoulders. */
-function torsoPath(top: number, bottom: number, wTop: number, wBottom: number) {
-  const r = 9;
-  return `M ${-wTop} ${top + r} Q ${-wTop} ${top} ${-wTop + r} ${top} L ${wTop - r} ${top} Q ${wTop} ${top} ${wTop} ${top + r} L ${wBottom} ${bottom} L ${-wBottom} ${bottom} Z`;
+/** The body from the front, as one smooth outline: rounded shoulders, sides
+ *  that curve in to the waist and out over the hips, a rounded bottom. The top
+ *  and the shorts are bands of this shape, so the waist has no square corners. */
+function bodyPath(top: number, sh: number, wa: number, hp: number, waistY: number, hipY: number) {
+  const bottom = hipY + 7;
+  const half = (s: 1 | -1) =>
+    s === 1
+      ? `L ${sh - 9} ${top} Q ${sh} ${top} ${sh} ${top + 9} C ${sh} ${top + 38} ${wa} ${waistY - 16} ${wa} ${waistY} C ${wa} ${waistY + 6} ${hp} ${hipY - 6} ${hp} ${hipY} Q ${hp} ${bottom} ${hp - 6} ${bottom}`
+      : `L ${-hp + 6} ${bottom} Q ${-hp} ${bottom} ${-hp} ${hipY} C ${-hp} ${hipY - 6} ${-wa} ${waistY + 6} ${-wa} ${waistY} C ${-wa} ${waistY - 16} ${-sh} ${top + 38} ${-sh} ${top + 9} Q ${-sh} ${top} ${-sh + 9} ${top}`;
+  return `M ${-sh + 9} ${top} ${half(1)} ${half(-1)} Z`;
 }
 
 /** `title` is read out by screen readers; leave it out when the drawing is decoration. */
@@ -57,6 +63,8 @@ export function Character({
   crop?: boolean;
 }) {
   const glowId = useId();
+  const topId = useId();
+  const shortsId = useId();
   if (look.view === 'side' || pose.rig) return <SideCharacter look={look} pose={pose} title={title} className={className} crop={crop} />;
   const woman = look.body === 'woman';
   const { lift, bend } = pose;
@@ -188,36 +196,25 @@ export function Character({
     return <path d={shell} fill={hair} />;
   })();
 
-  // ── Top ──
-  const top = (() => {
-    const neck = (rx: number, ry: number) => <ellipse cx={0} cy={shoulderY + 1} rx={rx} ry={ry} fill={skin} />;
-    if (look.topStyle === 'tee') {
-      return (
-        <g>
-          {arms.map((a) => (
-            <path key={a.s} d={line(a.shoulder, mix(a.shoulder, a.elbow, 0.5))} stroke={look.topColor} strokeWidth={sleeveW} strokeLinecap="round" />
-          ))}
-          <path d={torsoPath(shoulderY - 1, waistY + 7, shoulderHalf + 1, waistHalf + 1)} fill={look.topColor} />
-          {neck(8, 6)}
-        </g>
-      );
-    }
-    if (look.topStyle === 'tank') {
-      return (
-        <g>
-          <path d={torsoPath(shoulderY + 1, waistY + 7, shoulderHalf - 6, waistHalf + 1)} fill={look.topColor} />
-          {neck(9, 8)}
-        </g>
-      );
-    }
-    // Sports top: chest only, midriff shows.
-    return (
-      <g>
-        <path d={torsoPath(shoulderY + 1, shoulderY + 38, shoulderHalf - 6, waistHalf + 3)} fill={look.topColor} />
-        {neck(10, 10)}
+  // ── Body outline, and the bands of it the top and shorts cover ──
+  const body = bodyPath(shoulderY, shoulderHalf, waistHalf, hipHalf + 5, waistY, hipY);
+  const tee = look.topStyle === 'tee';
+  // a tank or sports top has narrower shoulders, so the shoulders show
+  const topShape = tee ? body : bodyPath(shoulderY + 1, shoulderHalf - 6, waistHalf, hipHalf + 5, waistY, hipY);
+  const topTo = look.topStyle === 'sportsbra' ? shoulderY + 38 : waistY + 7;
+  const neckSize: [number, number] = tee ? [8, 6] : look.topStyle === 'tank' ? [9, 8] : [10, 10];
+  const top = (
+    <g>
+      {tee &&
+        arms.map((a) => (
+          <path key={a.s} d={line(a.shoulder, mix(a.shoulder, a.elbow, 0.5))} stroke={look.topColor} strokeWidth={sleeveW} strokeLinecap="round" />
+        ))}
+      <g clipPath={`url(#${topId})`}>
+        <path d={topShape} fill={look.topColor} />
       </g>
-    );
-  })();
+      <ellipse cx={0} cy={shoulderY + 1} rx={neckSize[0]} ry={neckSize[1]} fill={skin} />
+    </g>
+  );
 
   const shortsReach = look.shortsLength === 'long' ? 0.78 : 0.42;
 
@@ -230,6 +227,12 @@ export function Character({
           <stop offset="0%" stopColor="#e12ed2" stopOpacity={0.9} />
           <stop offset="100%" stopColor="#e12ed2" stopOpacity={0} />
         </radialGradient>
+        <clipPath id={topId}>
+          <rect x={-80} y={shoulderY - 10} width={160} height={topTo - shoulderY + 10} />
+        </clipPath>
+        <clipPath id={shortsId}>
+          <rect x={-80} y={waistY + 2} width={160} height={60} />
+        </clipPath>
       </defs>
 
       {/* Ground: a glowing line that flashes as the feet land on the beat */}
@@ -253,10 +256,12 @@ export function Character({
       {legs.map((l) => (
         <path key={l.s} d={line(l.hip, mix(l.hip, l.knee, shortsReach))} stroke={look.shortsColor} strokeWidth={legW + 5} strokeLinecap="butt" />
       ))}
-      <path d={`M ${-hipHalf - 4} ${waistY + 2} L ${hipHalf + 4} ${waistY + 2} L ${hipHalf + 5} ${hipY + 6} L ${-hipHalf - 5} ${hipY + 6} Z`} fill={look.shortsColor} />
 
-      {/* Torso (skin underneath, so tank and sports top show the shoulders and midriff) */}
-      <path d={torsoPath(shoulderY, waistY + 4, shoulderHalf, waistHalf)} fill={skin} />
+      {/* Body in skin (tank and sports top show the shoulders and midriff), then the shorts and the top */}
+      <path d={body} fill={skin} />
+      <g clipPath={`url(#${shortsId})`}>
+        <path d={body} fill={look.shortsColor} />
+      </g>
       {top}
 
       {/* Arms, hands and rope handles */}

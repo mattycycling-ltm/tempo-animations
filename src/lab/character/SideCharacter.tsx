@@ -70,8 +70,10 @@ export function SideCharacter({
   // ── Hips: squats push them back and down; the upper body tilts forward to balance.
   //    A full-body pose (rig) places the hips and the torso angle itself. ──
   const footY = GROUND - 6 - lift;
-  const hipX = rig ? rig.hip.x : -26 * squat;
-  const hipY = rig ? rig.hip.y : footY - (thigh + shin - 2) + 10 * bend + 44 * squat;
+  // At the bottom of a squat the hips sit back and down to about knee height
+  // (thighs near parallel), not down on the heels.
+  const hipX = rig ? rig.hip.x : squatting ? -4 - 16 * squat : 0;
+  const hipY = rig ? rig.hip.y : footY - (thigh + shin - 2) + 10 * bend + 40 * squat;
   const lean = rig ? rig.lean : (roping ? 4 : 2) + 38 * squat; // degrees, forward
   const waistY = hipY - 14;
   const shoulderY = hipY - 82;
@@ -105,7 +107,8 @@ export function SideCharacter({
       const { mid: knee, end: ankle } = place(hip, rig.legs[i], thigh, shin, 1);
       return { i, hip, knee, ankle, foot: rig.feet?.[i] ?? 0 };
     }
-    const ankle = { x: (squatting ? 4 : 0) + (i ? 3 : -5), y: footY - 6 };
+    // squats: the feet stay planted a little in front of the hips, so the shins tip forward as the knees bend
+    const ankle = { x: i ? 3 : -5, y: footY - 6 };
     const knee = joint(hip, ankle, thigh, shin, 1);
     return { i, hip, knee, ankle, foot: 0 };
   });
@@ -190,25 +193,35 @@ export function SideCharacter({
   const bx = hipX - backD;
   const fx = hipX + frontD;
   const tuck = woman ? 3 : 1.5; // how far the waist curves in
-  const seat = woman ? 4 : 2; // how far the seat rounds out behind
+  const seat = woman ? 2 : 1; // how far the seat rounds out behind
+  const backTuck = woman ? 1.5 : 1; // the back curves in less than the front
+  const bustOut = woman ? 5 : 1; // how far the chest rounds out in front
   const st = shoulderY; // top of the shoulders
+  const bustY = st + 26; // fullest point of the chest
   const body = [
     `M ${bx + 9} ${st}`,
     `Q ${bx} ${st + 1} ${bx} ${st + 12}`, // back of the shoulder
-    `C ${bx} ${st + 34} ${bx + tuck} ${waistY - 14} ${bx + tuck} ${waistY}`, // back, in to the waist
-    `C ${bx + tuck} ${waistY + 8} ${bx - seat} ${hipY - 4} ${bx - seat} ${hipY + 2}`, // out over the seat
-    `Q ${bx - seat} ${hipY + 11} ${hipX - 4} ${hipY + 11}`, // round under the seat
+    `C ${bx} ${st + 34} ${bx + backTuck} ${waistY - 14} ${bx + backTuck} ${waistY}`, // back, in to the waist
+    `C ${bx + backTuck} ${waistY + 8} ${bx - seat} ${hipY - 6} ${bx - seat} ${hipY + 1}`, // out over the seat
+    `C ${bx - seat} ${hipY + 7} ${hipX - 11} ${hipY + 9} ${hipX - 9} ${hipY + 13}`, // the seat runs down into the back of the thigh
+    `L ${hipX - 2} ${hipY + 11}`,
     `L ${fx - 6} ${hipY + 10}`,
     `Q ${fx} ${hipY + 9} ${fx} ${hipY}`, // front of the hip
     `C ${fx} ${waistY + 6} ${fx - tuck} ${waistY + 4} ${fx - tuck} ${waistY}`, // in to the waist
-    `C ${fx - tuck} ${st + 40} ${fx} ${st + 30} ${fx} ${st + 14}`, // up the chest
+    `C ${fx - tuck} ${bustY + 14} ${fx + bustOut} ${bustY + 10} ${fx + bustOut} ${bustY}`, // under the chest
+    `C ${fx + bustOut} ${bustY - 9} ${fx} ${st + 14} ${fx} ${st + 9}`, // up over the chest
     `Q ${fx} ${st + 1} ${fx - 9} ${st}`, // front of the shoulder
     'Z',
   ].join(' ');
-  const bust = woman && <ellipse cx={fx - 1} cy={shoulderY + 27} rx={8} ry={8.5} />;
-  // where the top starts and ends (body frame y); the shorts start at the waist
-  const [topFrom, topTo] =
-    look.topStyle === 'tee' ? [st - 2, waistY + 4] : look.topStyle === 'tank' ? [st + 3, waistY + 4] : [st + 3, st + 38];
+  // the top's cut (body frame): a neckline that dips at the front, and its hem
+  const topCut = (() => {
+    const l = bx - 20;
+    const r = fx + 20;
+    if (look.topStyle === 'tee') return `M ${l} ${st - 4} L ${r} ${st - 4} L ${r} ${waistY + 4} L ${l} ${waistY + 4} Z`;
+    const bra = look.topStyle === 'sportsbra';
+    const hem = bra ? bustY + 12 : waistY + 4;
+    return `M ${l} ${st + 2} L ${hipX - 2} ${st + 2} Q ${fx - 2} ${st + 4} ${r} ${st + (bra ? 15 : 17)} L ${r} ${hem + (bra ? 2 : 0)} L ${l} ${hem} Z`;
+  })();
   const shortsFrom = waistY - 1;
 
   // ── Hair ──
@@ -226,10 +239,13 @@ export function SideCharacter({
         </g>
       );
     }
-    if (look.hairStyle === 'bun') return <circle cx={hx - headR + 3} cy={headY - headR + 4} r={10.5} fill={hair} />;
+    // under a cap the bun sits low at the back, below the cap
+    if (look.hairStyle === 'bun') return look.cap ? <circle cx={hx - headR - 3} cy={headY + 1} r={9} fill={hair} /> : <circle cx={hx - headR + 3} cy={headY - headR + 4} r={10.5} fill={hair} />;
     return null;
   })();
-  const shell = `M ${hx + headR - 2} ${headY - 6} A ${headR + 1} ${headR + 1} 0 1 0 ${hx - headR + 1} ${headY + 9} Q ${hx - 7} ${headY - 1} ${hx + 5} ${headY - 9} Z`;
+  // both ends sit on a circle round the head, so the hair hugs it (and a cap covers it)
+  const hairR = headR + 1;
+  const shell = `M ${hx + hairR * Math.cos(-0.3)} ${headY + hairR * Math.sin(-0.3)} A ${hairR} ${hairR} 0 1 0 ${hx + hairR * Math.cos(2.73)} ${headY + hairR * Math.sin(2.73)} Q ${hx - 7} ${headY - 1} ${hx + 5} ${headY - 9} Z`;
   const frontHair = (() => {
     if (!showHair) return null;
     if (look.hairStyle === 'buzz') return <path d={shell} fill={hair} opacity={0.85} />;
@@ -237,7 +253,8 @@ export function SideCharacter({
       return (
         <g fill={hair}>
           <path d={shell} />
-          {[-160, -130, -100, -70, -40, 170, 145].map((deg) => {
+          {/* under a cap only the curls below it show */}
+          {(look.cap ? [-170, 170, 145] : [-160, -130, -100, -70, -40, 170, 145]).map((deg) => {
             const r = (deg * Math.PI) / 180;
             return <circle key={deg} cx={hx + (headR + 1) * Math.cos(r)} cy={headY + (headR + 1) * Math.sin(r)} r={7.5} />;
           })}
@@ -249,6 +266,7 @@ export function SideCharacter({
 
   // ── Head, facing right; it tilts less than the body so the eyes stay forward ──
   const headTilt = rig?.headTilt ?? -0.6 * lean;
+  const capR = headR + 2.5;
   const neckTop = { x: hx - 1, y: headY + headR - 6 };
   const head = (
     <g transform={`rotate(${headTilt} ${neckTop.x} ${neckTop.y + 8})`}>
@@ -273,7 +291,8 @@ export function SideCharacter({
       )}
       {look.cap && (
         <g fill={look.topColor}>
-          <path d={`M ${hx - headR - 1} ${headY - 6} A ${headR + 1} ${headR - 1} 0 0 1 ${hx + headR + 1} ${headY - 6} Z`} />
+          {/* the dome is a little bigger than the hair, so it covers it; its edge dips toward the back */}
+          <path d={`M ${hx - capR * Math.cos(0.15)} ${headY - capR * Math.sin(0.15)} A ${capR} ${capR} 0 0 1 ${hx + capR * Math.cos(0.3)} ${headY - capR * Math.sin(0.3)} Z`} />
           <path d={`M ${hx + headR - 6} ${headY - 8} Q ${hx + headR + 10} ${headY - 9} ${hx + headR + 16} ${headY - 4} L ${hx + headR - 4} ${headY - 4} Z`} />
           <path d={`M ${hx + headR - 6} ${headY - 8} Q ${hx + headR + 10} ${headY - 9} ${hx + headR + 16} ${headY - 4} L ${hx + headR - 4} ${headY - 4} Z`} fill="#000" opacity={0.2} />
         </g>
@@ -292,7 +311,7 @@ export function SideCharacter({
         </clipPath>
         {/* bands of the body outline, in the body frame (inside the lean) */}
         <clipPath id={topId}>
-          <rect x={hipX - 60} y={topFrom} width={120} height={topTo - topFrom} />
+          <path d={topCut} />
         </clipPath>
         <clipPath id={shortsId}>
           <rect x={hipX - 60} y={shortsFrom} width={120} height={60} />
@@ -318,13 +337,11 @@ export function SideCharacter({
         {/* neck, then pelvis and shorts, then the torso and its top */}
         <rect x={hx - 7} y={neckTop.y} width={12} height={shoulderY - neckTop.y + 10} rx={5} fill={skin} />
         <path d={body} fill={skin} />
-        {woman && <ellipse cx={fx - 1} cy={shoulderY + 27} rx={8} ry={8.5} fill={skin} />}
         <g clipPath={`url(#${shortsId})`}>
           <path d={body} fill={look.shortsColor} />
         </g>
         <g clipPath={`url(#${topId})`} fill={look.topColor}>
           <path d={body} />
-          {bust}
         </g>
         {head}
       </g>

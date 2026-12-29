@@ -65,6 +65,7 @@ export function Character({
   const glowId = useId();
   const topId = useId();
   const shortsId = useId();
+  const bodyClipId = useId();
   if (look.view === 'side' || pose.rig) return <SideCharacter look={look} pose={pose} title={title} className={className} crop={crop} />;
   const woman = look.body === 'woman';
   const { lift, bend } = pose;
@@ -79,12 +80,12 @@ export function Character({
   const hipHalf = (woman ? 16 : 14) + wide * 0.5;
   const legW = 15 + wide * 0.75;
   const armW = 11 + wide * 0.6;
-  const sleeveW = armW + 6;
+  const sleeveW = armW + 4;
   const thigh = 37;
   const shin = 36;
 
   const footY = GROUND - 6 - lift;
-  const hipY = footY - (thigh + shin - 2) + 10 * bend + 44 * squat; // knees bend → hips drop
+  const hipY = footY - (thigh + shin - 2) + 10 * bend + 28 * squat; // knees bend → hips drop (to about knee height in a squat)
   const waistY = hipY - 14;
   const shoulderY = hipY - 82;
   const headY = shoulderY - 30;
@@ -169,7 +170,8 @@ export function Character({
         </g>
       );
     }
-    if (look.hairStyle === 'bun') {
+    // under a cap the bun sits low at the back, hidden from the front
+    if (look.hairStyle === 'bun' && !look.cap) {
       return <circle cx={0} cy={headY - headR - 4} r={11} fill={hair} />;
     }
     return null;
@@ -186,7 +188,8 @@ export function Character({
       return (
         <g fill={hair}>
           <path d={shell} />
-          {[-150, -120, -90, -60, -30, -170, -10].map((deg) => {
+          {/* under a cap only the curls below the brim show */}
+          {(look.cap ? [-170, -10, 170, 10] : [-150, -120, -90, -60, -30, -170, -10]).map((deg) => {
             const r = (deg * Math.PI) / 180;
             return <circle key={deg} cx={(headR + 1) * Math.cos(r)} cy={headY + (headR + 1) * Math.sin(r)} r={7.5} />;
           })}
@@ -199,10 +202,32 @@ export function Character({
   // ── Body outline, and the bands of it the top and shorts cover ──
   const body = bodyPath(shoulderY, shoulderHalf, waistHalf, hipHalf + 5, waistY, hipY);
   const tee = look.topStyle === 'tee';
-  // a tank or sports top has narrower shoulders, so the shoulders show
-  const topShape = tee ? body : bodyPath(shoulderY + 1, shoulderHalf - 6, waistHalf, hipHalf + 5, waistY, hipY);
-  const topTo = look.topStyle === 'sportsbra' ? shoulderY + 38 : waistY + 7;
-  const neckSize: [number, number] = tee ? [8, 6] : look.topStyle === 'tank' ? [9, 8] : [10, 10];
+  // The top's own cut, clipped to the body outline: straps and a scoop neck
+  // for a tank or sports top (the shoulders show), a gently curved hem.
+  const topCut = (() => {
+    const s = shoulderY;
+    const w = shoulderHalf + 12; // wider than the body: the outline trims it
+    if (tee) {
+      const hem = waistY + 7;
+      return `M ${-w} ${s - 10} L -9 ${s - 10} L -9 ${s} Q 0 ${s + 9} 9 ${s} L 9 ${s - 10} L ${w} ${s - 10} L ${w} ${hem - 1} Q 0 ${hem + 3} ${-w} ${hem - 1} Z`;
+    }
+    const inner = shoulderHalf * 0.52; // strap, inner edge (neckline)
+    const outer = shoulderHalf * 0.74; // strap, outer edge (armhole)
+    const bra = look.topStyle === 'sportsbra';
+    const neck = s + (bra ? 20 : 24);
+    const arm = s + (bra ? 18 : 22); // bottom of the armhole
+    const hem = bra ? s + 34 : waistY + 7;
+    const half = (k: 1 | -1) =>
+      `L ${k * outer} ${s} Q ${k * outer} ${arm - 6} ${k * w} ${arm} L ${k * w} ${hem - 1}`;
+    return [
+      `M ${-inner} ${s}`,
+      `Q 0 ${neck} ${inner} ${s}`,
+      half(1),
+      `Q 0 ${hem + (bra ? 4 : 3)} ${-w} ${hem - 1}`,
+      `L ${-w} ${arm} Q ${-outer} ${arm - 6} ${-outer} ${s}`,
+      'Z',
+    ].join(' ');
+  })();
   const top = (
     <g>
       {tee &&
@@ -210,9 +235,10 @@ export function Character({
           <path key={a.s} d={line(a.shoulder, mix(a.shoulder, a.elbow, 0.5))} stroke={look.topColor} strokeWidth={sleeveW} strokeLinecap="round" />
         ))}
       <g clipPath={`url(#${topId})`}>
-        <path d={topShape} fill={look.topColor} />
+        <path d={body} fill={look.topColor} />
+        {/* sports top: a darker underband */}
+        {look.topStyle === 'sportsbra' && <path clipPath={`url(#${bodyClipId})`} d={`M ${-shoulderHalf - 4} ${shoulderY + 32} Q 0 ${shoulderY + 37} ${shoulderHalf + 4} ${shoulderY + 32}`} stroke="#000" strokeOpacity={0.22} strokeWidth={4} fill="none" />}
       </g>
-      <ellipse cx={0} cy={shoulderY + 1} rx={neckSize[0]} ry={neckSize[1]} fill={skin} />
     </g>
   );
 
@@ -228,7 +254,10 @@ export function Character({
           <stop offset="100%" stopColor="#e12ed2" stopOpacity={0} />
         </radialGradient>
         <clipPath id={topId}>
-          <rect x={-80} y={shoulderY - 10} width={160} height={topTo - shoulderY + 10} />
+          <path d={topCut} />
+        </clipPath>
+        <clipPath id={bodyClipId}>
+          <path d={body} />
         </clipPath>
         <clipPath id={shortsId}>
           <rect x={-80} y={waistY + 2} width={160} height={60} />
@@ -278,7 +307,7 @@ export function Character({
         ))}
 
       {/* Neck and head */}
-      <rect x={-6} y={headY + headR - 6} width={12} height={shoulderY - headY - headR + 10} rx={5} fill={skin} />
+      <rect x={-6} y={headY + headR - 6} width={12} height={shoulderY - headY - headR + 8} rx={3} fill={skin} />
       <circle cx={-headR + 1} cy={headY + 3} r={4.5} fill={skin} />
       <circle cx={headR - 1} cy={headY + 3} r={4.5} fill={skin} />
       <circle cx={0} cy={headY} r={headR} fill={skin} />
